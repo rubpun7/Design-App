@@ -25,7 +25,7 @@
             --accent-red: #EF4444;
             --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
             --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
         }
 
         * {
@@ -39,12 +39,14 @@
             padding: 0;
             background: var(--bg-workspace);
             color: var(--text-primary);
+            height: 100vh;
             height: 100dvh;
             width: 100vw;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         /* ================= TOP BAR (Canva / Figma Style) ================= */
@@ -183,7 +185,8 @@
             color: var(--text-primary);
             background: var(--bg-subtle);
             outline: none;
-            transition: border-color 0.15s, background 0.15s;
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         .filename-input:focus {
@@ -210,7 +213,7 @@
             background-size: 20px 20px;
             position: relative;
             display: flex;
-            padding: 40px;
+            padding: 40px 40px 110px 40px;
         }
 
         .canvas-area.move-mode {
@@ -240,7 +243,6 @@
             cursor: crosshair;
         }
 
-        /* Active Mode Floating Pill (Top-Left of Canvas) */
         .status-pill {
             position: absolute;
             top: 14px;
@@ -279,7 +281,6 @@
             box-shadow: var(--shadow-md);
             z-index: 50;
             overflow: hidden;
-            transition: opacity 0.2s, transform 0.2s;
         }
 
         .ref-window.hidden {
@@ -334,11 +335,6 @@
             width: auto;
         }
 
-        .ref-upload-bar {
-            display: flex;
-            gap: 6px;
-        }
-
         .ref-image-box {
             width: 100%;
             min-height: 90px;
@@ -380,6 +376,8 @@
             background: var(--bg-subtle);
             color: var(--text-primary);
             outline: none;
+            user-select: text;
+            -webkit-user-select: text;
         }
         #refNote:focus {
             background: var(--bg-surface);
@@ -392,7 +390,7 @@
             bottom: 16px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 90;
+            z-index: 9998;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -402,7 +400,7 @@
         }
 
         .ibis-dock {
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(12px);
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-lg);
@@ -432,6 +430,7 @@
             transition: all 0.15s ease;
             position: relative;
             padding: 4px 8px;
+            flex-shrink: 0;
         }
 
         .dock-tool:hover {
@@ -464,11 +463,13 @@
             align-items: center;
             justify-content: center;
             height: 22px;
+            pointer-events: none;
         }
 
         .dock-label {
             font-size: 11px;
             white-space: nowrap;
+            pointer-events: none;
         }
 
         .dock-divider {
@@ -486,7 +487,7 @@
             border: 2px solid #FFFFFF;
             box-shadow: 0 0 0 1.5px #94A3B8;
             background: #D4AF37;
-            transition: background 0.15s;
+            display: inline-block;
         }
 
         .layer-count-badge {
@@ -504,6 +505,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            pointer-events: none;
         }
 
         /* ================= IBISPAINT POPOVER DRAWERS ================= */
@@ -514,23 +516,19 @@
             transform: translateX(-50%);
             width: 360px;
             max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 150px);
+            overflow-y: auto;
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
             border-radius: 18px;
             box-shadow: var(--shadow-lg);
             padding: 16px;
-            z-index: 95;
+            z-index: 9999;
             display: none;
-            animation: popUp 0.16s ease-out;
         }
 
         .popover-panel.active {
             display: block;
-        }
-
-        @keyframes popUp {
-            from { opacity: 0; transform: translate(-50%, 8px) scale(0.98); }
-            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
         }
 
         .popover-header {
@@ -552,8 +550,8 @@
         }
 
         .close-popover {
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 8px;
             border: none;
             background: var(--bg-subtle);
@@ -609,7 +607,7 @@
             width: 100%;
             aspect-ratio: 1 / 1;
             border-radius: 10px;
-            border: 1px solid rgba(15, 23, 42, 0.14);
+            border: 1px solid rgba(15, 23, 42, 0.16);
             cursor: pointer;
             position: relative;
             transition: transform 0.12s, box-shadow 0.12s;
@@ -625,23 +623,11 @@
         }
 
         .swatch-name-hint {
-            font-size: 11px;
-            color: var(--text-secondary);
-            text-align: center;
-            min-height: 16px;
-        }
-
-        .tolerance-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
             font-size: 12px;
-            color: var(--text-secondary);
-            background: var(--bg-subtle);
-            padding: 8px 10px;
-            border-radius: 10px;
-            margin-top: 8px;
+            font-weight: 500;
+            color: var(--accent-blue);
+            text-align: center;
+            min-height: 18px;
         }
 
         /* Templates Tabs & Grid */
@@ -665,7 +651,6 @@
             font-size: 12px;
             font-weight: 500;
             color: var(--text-secondary);
-            transition: all 0.15s;
         }
 
         .tab-btn.active {
@@ -679,7 +664,7 @@
             display: none;
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
-            max-height: 240px;
+            max-height: 220px;
             overflow-y: auto;
         }
 
@@ -701,7 +686,6 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.15s;
         }
 
         .preset-btn:hover {
@@ -712,7 +696,7 @@
 
         /* Layers List */
         #layerList {
-            max-height: 230px;
+            max-height: 210px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -784,13 +768,12 @@
             color: var(--accent-red);
         }
 
-        /* Responsive Tweaks for Mobile/Tablet */
         @media (max-width: 720px) {
             .brand-badge span.title-text { display: none; }
             .filename-input { width: 95px; }
             .btn-text-hide { display: none; }
             .ref-window { width: 185px; }
-            .canvas-area { padding: 20px; }
+            .canvas-area { padding: 20px 20px 100px 20px; }
         }
     </style>
 </head>
@@ -804,31 +787,31 @@
             <span class="title-text">Design Nuch Potchaman</span>
             <span class="brand-tag">PRO</span>
         </div>
-        <button class="icon-btn" onclick="undo()" title="ย้อนกลับ (Undo)">
+        <button type="button" class="icon-btn" onclick="undo()" title="ย้อนกลับ (Undo)">
             ↩ <span class="btn-text-hide">Undo</span>
         </button>
-        <button class="icon-btn danger" onclick="resetAll()" title="ล้างงานทั้งหมด">
+        <button type="button" class="icon-btn danger" onclick="resetAll()" title="ล้างงานทั้งหมด">
             🗑️ <span class="btn-text-hide">ล้างงาน</span>
         </button>
     </div>
 
     <div class="topbar-group">
         <div class="zoom-pill">
-            <button onclick="changeZoom(-0.15)" title="ซูมออก">−</button>
+            <button type="button" onclick="changeZoom(-0.15)" title="ซูมออก">−</button>
             <span id="zoomLevel" class="zoom-readout" onclick="fitCanvasToScreen()" title="แตะเพื่อปรับพอดีหน้าจอ">100%</span>
-            <button onclick="changeZoom(0.15)" title="ซูมเข้า">+</button>
+            <button type="button" onclick="changeZoom(0.15)" title="ซูมเข้า">+</button>
         </div>
-        <button class="icon-btn" onclick="fitCanvasToScreen()" title="พอดีจอ">
+        <button type="button" class="icon-btn" onclick="fitCanvasToScreen()" title="พอดีจอ">
             ⛶ <span class="btn-text-hide">พอดีจอ</span>
         </button>
     </div>
 
     <div class="topbar-group">
         <input type="text" id="fileName" class="filename-input" placeholder="ตั้งชื่อไฟล์..." value="แบบชุดครุย">
-        <button class="icon-btn primary" onclick="saveImage()" title="บันทึกภาพพร้อมลายน้ำ">
+        <button type="button" class="icon-btn primary" onclick="saveImage()" title="บันทึกภาพพร้อมลายน้ำ">
             ✅ <span>Save<span class="btn-text-hide"> + ลายน้ำ</span></span>
         </button>
-        <button class="icon-btn" onclick="saveImageNoWatermark()" title="บันทึกภาพไม่มีลายน้ำ">
+        <button type="button" class="icon-btn" onclick="saveImageNoWatermark()" title="บันทึกภาพไม่มีลายน้ำ">
             💾 <span class="btn-text-hide">No WM</span>
         </button>
     </div>
@@ -836,26 +819,25 @@
 
 <!-- ================= MAIN CANVAS WORKSPACE ================= -->
 <main class="workspace-stage">
-    <!-- Status Indicator -->
     <div class="status-pill" id="statusPill">
         <span class="status-dot" id="statusDot"></span>
         <span id="statusText">โหมดลงสี (แตะพื้นที่ว่างเพื่อเทสี)</span>
     </div>
 
-    <!-- ibisPaint-style Floating Reference Window -->
+    <!-- Floating Reference Window -->
     <aside class="ref-window" id="refWindow">
         <div class="ref-header" id="refDragHandle">
             <span>🖼️ รูปอ้างอิง & โน้ต</span>
             <div class="ref-header-actions">
-                <button class="mini-icon-btn" onclick="toggleEyedropper()" title="ดูดสีจากรูปอ้างอิง">🧪</button>
-                <button class="mini-icon-btn" onclick="toggleMinimizeRef()" id="minRefBtn" title="ย่อ/ขยาย">▾</button>
-                <button class="mini-icon-btn" onclick="toggleRefWindow()" title="ปิดหน้าต่าง">✕</button>
+                <button type="button" class="mini-icon-btn" onclick="toggleEyedropper()" title="ดูดสีจากรูปอ้างอิง">🧪</button>
+                <button type="button" class="mini-icon-btn" onclick="toggleMinimizeRef()" id="minRefBtn" title="ย่อ/ขยาย">▾</button>
+                <button type="button" class="mini-icon-btn" onclick="toggleRefWindow()" title="ปิดหน้าต่าง">✕</button>
             </div>
         </div>
         <div class="ref-body">
-            <div class="ref-upload-bar">
+            <div>
                 <input type="file" id="refLoader" accept="image/*" style="display:none;">
-                <button class="icon-btn" style="width:100%; height:28px; font-size:11px;" onclick="document.getElementById('refLoader').click()">
+                <button type="button" class="icon-btn" style="width:100%; height:28px; font-size:11px;" onclick="document.getElementById('refLoader').click()">
                     + เลือกรูปตัวอย่างลูกค้า
                 </button>
             </div>
@@ -881,20 +863,20 @@
 <section id="popoverColors" class="popover-panel">
     <div class="popover-header">
         <span class="popover-title">🎨 จานสีมาตรฐานชุดครุย (20 ช่อง)</span>
-        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+        <button type="button" class="close-popover" onclick="closeAllPopovers()">✕</button>
     </div>
 
     <div class="color-picker-row">
         <input type="color" id="colorPicker" value="#D4AF37">
         <span class="hex-badge" id="hexDisplay">#D4AF37</span>
-        <button class="icon-btn primary" style="flex:1;" onclick="saveToPalette()">บันทึกสีลงช่อง</button>
+        <button type="button" class="icon-btn primary" style="flex:1;" onclick="saveToPalette()">บันทึกสีลงช่อง</button>
     </div>
 
     <div class="swatch-name-hint" id="swatchNameHint">ทองมาตรฐาน (Gold)</div>
     <div class="palette-grid" id="paletteGrid"></div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button class="icon-btn" style="font-size:11px; height:28px;" onclick="resetDefaultPalette()">↺ รีเซ็ตสีมาตรฐานชุดครุย</button>
+        <button type="button" class="icon-btn" style="font-size:11px; height:28px;" onclick="resetDefaultPalette()">↺ รีเซ็ตสีมาตรฐานชุดครุย</button>
         <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary);">
             <span>ความเนียนขอบ:</span>
             <input type="range" id="toleranceRange" min="10" max="100" value="40" style="width:70px;">
@@ -906,45 +888,45 @@
 <section id="popoverPresets" class="popover-panel">
     <div class="popover-header">
         <span class="popover-title">👘 เลือกแบบชุดครุย (Templates)</span>
-        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+        <button type="button" class="close-popover" onclick="closeAllPopovers()">✕</button>
     </div>
 
     <div class="cat-tabs">
-        <button class="tab-btn active" onclick="showTab(event, 'เสื้อครุย')">เสื้อครุย</button>
-        <button class="tab-btn" onclick="showTab(event, 'แขน')">แขน</button>
-        <button class="tab-btn" onclick="showTab(event, 'หมวก')">หมวก</button>
-        <button class="tab-btn" onclick="showTab(event, 'แผ่นหมวก')">แผ่นหมวก</button>
+        <button type="button" class="tab-btn active" onclick="showTab(event, 'เสื้อครุย')">เสื้อครุย</button>
+        <button type="button" class="tab-btn" onclick="showTab(event, 'แขน')">แขน</button>
+        <button type="button" class="tab-btn" onclick="showTab(event, 'หมวก')">หมวก</button>
+        <button type="button" class="tab-btn" onclick="showTab(event, 'แผ่นหมวก')">แผ่นหมวก</button>
     </div>
 
     <div id="เสื้อครุย" class="preset-group active">
-        <button class="preset-btn" onclick="addPreset('มาตราฐาน', 'แบบชุดครุย/เสื้อ/Original.png')"><span>มาตราฐาน</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('มาตราฐาน +1', 'แบบชุดครุย/เสื้อ/Origin +1.png')"><span>มาตราฐาน +1</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('เฉพาะใหญ่', 'แบบชุดครุย/เสื้อ/Big Only.png')"><span>เฉพาะใหญ่</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('สลับใหญ่เล็ก', 'แบบชุดครุย/เสื้อ/Switch BS.png')"><span>สลับใหญ่เล็ก</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('2 แถบเท่า', 'แบบชุดครุย/เสื้อ/2 Lines.png')"><span>2 แถบเท่า</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('3 แถบเท่า', 'แบบชุดครุย/เสื้อ/3 Lines.png')"><span>3 แถบเท่า</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('มาตราฐาน', 'แบบชุดครุย/เสื้อ/Original.png')"><span>มาตราฐาน</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('มาตราฐาน +1', 'แบบชุดครุย/เสื้อ/Origin +1.png')"><span>มาตราฐาน +1</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('เฉพาะใหญ่', 'แบบชุดครุย/เสื้อ/Big Only.png')"><span>เฉพาะใหญ่</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('สลับใหญ่เล็ก', 'แบบชุดครุย/เสื้อ/Switch BS.png')"><span>สลับใหญ่เล็ก</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('2 แถบเท่า', 'แบบชุดครุย/เสื้อ/2 Lines.png')"><span>2 แถบเท่า</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('3 แถบเท่า', 'แบบชุดครุย/เสื้อ/3 Lines.png')"><span>3 แถบเท่า</span><span>+</span></button>
     </div>
 
     <div id="แขน" class="preset-group">
-        <button class="preset-btn" onclick="addPreset('แถบแขน 1', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 1.png')"><span>แถบแขน 1</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('แถบแขน 2', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 2.png')"><span>แถบแขน 2</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('แถบแขน 3', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 3.png')"><span>แถบแขน 3</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แถบแขน 1', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 1.png')"><span>แถบแขน 1</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แถบแขน 2', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 2.png')"><span>แถบแขน 2</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แถบแขน 3', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 3.png')"><span>แถบแขน 3</span><span>+</span></button>
     </div>
 
     <div id="หมวก" class="preset-group">
-        <button class="preset-btn" onclick="addPreset('หมวกเปล่า', 'แบบชุดครุย/หมวก/Cap.png')"><span>หมวกเปล่า</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('แถบผ้าหมวก', 'แบบชุดครุย/หมวก/Hat Piping.png')"><span>แถบผ้าหมวก</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/หมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/หมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/หมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('หมวกเปล่า', 'แบบชุดครุย/หมวก/Cap.png')"><span>หมวกเปล่า</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แถบผ้าหมวก', 'แบบชุดครุย/หมวก/Hat Piping.png')"><span>แถบผ้าหมวก</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/หมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/หมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/หมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
     </div>
 
     <div id="แผ่นหมวก" class="preset-group">
-        <button class="preset-btn" onclick="addPreset('แผ่นหมวกเปล่า', 'แบบชุดครุย/แผ่นหมวก/Cap Sheet.png')"><span>แผ่นหมวกเปล่า</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('แถบผ้า', 'แบบชุดครุย/แผ่นหมวก/Hat Piping.png')"><span>แถบผ้า</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/แผ่นหมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/แผ่นหมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
-        <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/แผ่นหมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แผ่นหมวกเปล่า', 'แบบชุดครุย/แผ่นหมวก/Cap Sheet.png')"><span>แผ่นหมวกเปล่า</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('แถบผ้า', 'แบบชุดครุย/แผ่นหมวก/Hat Piping.png')"><span>แถบผ้า</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/แผ่นหมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/แผ่นหมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
+        <button type="button" class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/แผ่นหมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
     </div>
 </section>
 
@@ -952,49 +934,49 @@
 <section id="popoverLayers" class="popover-panel">
     <div class="popover-header">
         <span class="popover-title">📑 จัดการเลเยอร์ (Layers)</span>
-        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+        <button type="button" class="close-popover" onclick="closeAllPopovers()">✕</button>
     </div>
 
     <div id="layerList"></div>
 
     <div style="display:flex; gap:8px;">
         <input type="file" id="imageLoader" accept="image/*" style="display:none;">
-        <button class="icon-btn primary" style="flex:1;" onclick="document.getElementById('imageLoader').click()">+ อัปโหลดรูปเพิ่ม</button>
-        <button class="icon-btn" onclick="centerContent()">จัดกึ่งกลาง</button>
+        <button type="button" class="icon-btn primary" style="flex:1;" onclick="document.getElementById('imageLoader').click()">+ อัปโหลดรูปเพิ่ม</button>
+        <button type="button" class="icon-btn" onclick="centerContent()">จัดกึ่งกลาง</button>
     </div>
 </section>
 
 <!-- ================= IBISPAINT BOTTOM TOOLBAR DOCK ================= -->
 <nav class="ibis-dock-wrapper">
     <div class="ibis-dock">
-        <button id="dockPaintBtn" class="dock-tool active" onclick="setMode('paint')">
+        <button type="button" id="dockPaintBtn" class="dock-tool active" onclick="setMode('paint')">
             <span class="dock-icon">🪣</span>
             <span class="dock-label">เทสี</span>
         </button>
 
-        <button id="dockMoveBtn" class="dock-tool" onclick="setMode('move')">
+        <button type="button" id="dockMoveBtn" class="dock-tool" onclick="setMode('move')">
             <span class="dock-icon">✋</span>
             <span class="dock-label">เลื่อนภาพ</span>
         </button>
 
-        <button id="dockEyeBtn" class="dock-tool" onclick="toggleEyedropper()">
+        <button type="button" id="dockEyeBtn" class="dock-tool" onclick="toggleEyedropper()">
             <span class="dock-icon">🧪</span>
             <span class="dock-label">ดูดสี</span>
         </button>
 
         <div class="dock-divider"></div>
 
-        <button id="dockColorBtn" class="dock-tool" onclick="togglePopover('popoverColors', this)">
+        <button type="button" id="dockColorBtn" class="dock-tool" onclick="togglePopover('popoverColors', this)">
             <span class="dock-icon"><span class="live-color-circle" id="liveColorCircle"></span></span>
             <span class="dock-label">จานสี</span>
         </button>
 
-        <button id="dockPresetBtn" class="dock-tool" onclick="togglePopover('popoverPresets', this)">
+        <button type="button" id="dockPresetBtn" class="dock-tool" onclick="togglePopover('popoverPresets', this)">
             <span class="dock-icon">👘</span>
             <span class="dock-label">แบบชุดครุย</span>
         </button>
 
-        <button id="dockLayerBtn" class="dock-tool" onclick="togglePopover('popoverLayers', this)">
+        <button type="button" id="dockLayerBtn" class="dock-tool" onclick="togglePopover('popoverLayers', this)">
             <span class="layer-count-badge" id="layerCountBadge">1</span>
             <span class="dock-icon">📑</span>
             <span class="dock-label">เลเยอร์</span>
@@ -1002,7 +984,7 @@
 
         <div class="dock-divider"></div>
 
-        <button id="dockRefBtn" class="dock-tool active" onclick="toggleRefWindow()">
+        <button type="button" id="dockRefBtn" class="dock-tool active" onclick="toggleRefWindow()">
             <span class="dock-icon">🖼️</span>
             <span class="dock-label">รูปอ้างอิง</span>
         </button>
@@ -1010,10 +992,22 @@
 </nav>
 
 <script>
+    // Safe Storage Helper (ป้องกัน Error เมื่อเปิดไฟล์ตรงจากเครื่อง file:// หรือ WebView)
+    const safeStorage = {
+        get(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        },
+        set(key, val) {
+            try { window.localStorage.setItem(key, val); } catch (e) {}
+        },
+        remove(key) {
+            try { window.localStorage.removeItem(key); } catch (e) {}
+        }
+    };
+
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    // แผ่นใสสำหรับเก็บเฉพาะสีที่ลง (แยกจากเส้น Template ทำให้เปลี่ยน/ซ่อน Layer แล้วสีไม่หาย)
     const colorCanvas = document.createElement('canvas');
     const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
 
@@ -1051,14 +1045,25 @@
         { hex: '#111827', name: 'ดำ (Black)' }
     ];
 
-    let paletteColors = JSON.parse(localStorage.getItem('nuchPalette_v2')) || DEFAULT_GOWN_PALETTE.map(c => ({ ...c }));
+    function loadSavedPalette() {
+        try {
+            const raw = safeStorage.get('nuchPalette_v2');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length === 20) return parsed;
+            }
+        } catch (e) {}
+        return DEFAULT_GOWN_PALETTE.map(c => ({ ...c }));
+    }
 
-    // ================= INITIALIZATION =================
-    window.onload = () => {
+    let paletteColors = loadSavedPalette();
+
+    // ================= INITIALIZATION (เริ่มทำงานทันทีไม่รอฟอนต์) =================
+    function initApp() {
         initPalette();
         syncColorUI(paletteColors[0].hex, paletteColors[0].name);
 
-        const lastSession = localStorage.getItem('nuchDesign_colorBackup');
+        const lastSession = safeStorage.get('nuchDesign_colorBackup');
         if (lastSession) {
             const img = new Image();
             img.onload = () => {
@@ -1071,11 +1076,18 @@
                 fitCanvasToScreen();
                 saveHistory();
             };
+            img.onerror = () => createDefaultBackground();
             img.src = lastSession;
         } else {
             createDefaultBackground();
         }
-    };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
 
     function createDefaultBackground() {
         canvas.width = 2481;
@@ -1094,9 +1106,9 @@
 
         const img = new Image();
         img.onload = () => {
-            layers.push({ name: 'พื้นหลังสีขาว', img: img, visible: true });
+            layers = [{ name: 'พื้นหลังสีขาว', img: img, visible: true }];
             redrawAllLayers(true);
-            setTimeout(fitCanvasToScreen, 80);
+            setTimeout(fitCanvasToScreen, 60);
         };
         img.src = bgCanvas.toDataURL();
     }
@@ -1134,7 +1146,7 @@
     function saveToPalette() {
         const color = document.getElementById('colorPicker').value.toUpperCase();
         paletteColors[selectedPaletteIndex] = { hex: color, name: `สีที่บันทึก #${selectedPaletteIndex + 1}` };
-        try { localStorage.setItem('nuchPalette_v2', JSON.stringify(paletteColors)); } catch (e) {}
+        safeStorage.set('nuchPalette_v2', JSON.stringify(paletteColors));
         initPalette();
         syncColorUI(color, paletteColors[selectedPaletteIndex].name);
     }
@@ -1142,7 +1154,7 @@
     function resetDefaultPalette() {
         paletteColors = DEFAULT_GOWN_PALETTE.map(c => ({ ...c }));
         selectedPaletteIndex = 0;
-        try { localStorage.setItem('nuchPalette_v2', JSON.stringify(paletteColors)); } catch (e) {}
+        safeStorage.set('nuchPalette_v2', JSON.stringify(paletteColors));
         initPalette();
         syncColorUI(paletteColors[0].hex, paletteColors[0].name);
     }
@@ -1199,6 +1211,7 @@
 
     function togglePopover(panelId, triggerBtn) {
         const panel = document.getElementById(panelId);
+        if (!panel) return;
         const isAlreadyOpen = panel.classList.contains('active');
         closeAllPopovers();
         if (!isAlreadyOpen) {
@@ -1210,7 +1223,8 @@
     function closeAllPopovers() {
         document.querySelectorAll('.popover-panel').forEach(p => p.classList.remove('active'));
         ['dockColorBtn', 'dockPresetBtn', 'dockLayerBtn'].forEach(id => {
-            document.getElementById(id).classList.remove('active');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
         });
     }
 
@@ -1229,7 +1243,6 @@
         btn.innerText = refWin.classList.contains('minimized') ? '▸' : '▾';
     }
 
-    // Make Reference Window draggable
     (function makeRefDraggable() {
         const refWin = document.getElementById('refWindow');
         const handle = document.getElementById('refDragHandle');
@@ -1274,7 +1287,6 @@
         window.addEventListener('touchend', () => dragging = false);
     })();
 
-    // Reference Image Upload & Eyedropper
     document.getElementById('refLoader').addEventListener('change', function(e) {
         if (!e.target.files[0]) return;
         const reader = new FileReader();
@@ -1351,11 +1363,8 @@
     function redrawAllLayers(shouldSaveHistory = false) {
         if (canvas.width === 0) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // 1. วาดชั้นสีที่ระบายไว้
         ctx.drawImage(colorCanvas, 0, 0);
 
-        // 2. วาดเฉพาะเลเยอร์ที่เปิดตา (visible === true)
         layers.forEach(layer => {
             if (layer.visible) {
                 ctx.drawImage(layer.img, 0, 0, canvas.width, canvas.height);
@@ -1378,15 +1387,15 @@
             item.className = 'layer-item' + (layer.visible ? '' : ' hidden-layer');
             item.innerHTML = `
                 <div class="layer-name-wrap">
-                    <button class="layer-vis-btn" onclick="toggleLayerVisibility(${realIndex})" title="ซ่อน/แสดงเลเยอร์">
+                    <button type="button" class="layer-vis-btn" onclick="toggleLayerVisibility(${realIndex})" title="ซ่อน/แสดงเลเยอร์">
                         ${layer.visible ? '👁️' : '🙈'}
                     </button>
                     <span>${layer.name}</span>
                 </div>
                 <div class="layer-controls">
-                    <button onclick="moveLayer(${realIndex}, 1)" title="เลื่อนขึ้น">▲</button>
-                    <button onclick="moveLayer(${realIndex}, -1)" title="เลื่อนลง">▼</button>
-                    <button class="del-btn" onclick="removeLayer(${realIndex})" title="ลบเลเยอร์">🗑️</button>
+                    <button type="button" onclick="moveLayer(${realIndex}, 1)" title="เลื่อนขึ้น">▲</button>
+                    <button type="button" onclick="moveLayer(${realIndex}, -1)" title="เลื่อนลง">▼</button>
+                    <button type="button" class="del-btn" onclick="removeLayer(${realIndex})" title="ลบเลเยอร์">🗑️</button>
                 </div>
             `;
             list.appendChild(item);
@@ -1424,7 +1433,7 @@
         if (canvas.width === 0) return;
         const scrollArea = document.getElementById('scrollArea');
         const maxWidth = scrollArea.clientWidth - 60;
-        const maxHeight = scrollArea.clientHeight - 110;
+        const maxHeight = scrollArea.clientHeight - 130;
 
         const scaleX = maxWidth / canvas.width;
         const scaleY = maxHeight / canvas.height;
@@ -1457,7 +1466,6 @@
         area.scrollTop = (area.scrollHeight - area.clientHeight) / 2;
     }
 
-    // Mouse Drag Pan when in Move Mode
     (function enableMousePan() {
         const area = document.getElementById('scrollArea');
         let isPanning = false, startX = 0, startY = 0, scrollLeft = 0, scrollTop = 0;
@@ -1486,11 +1494,7 @@
         if (history.length > 15) history.shift();
         const colorData = colorCanvas.toDataURL();
         history.push(colorData);
-        try {
-            localStorage.setItem('nuchDesign_colorBackup', colorData);
-        } catch (e) {
-            // ข้ามหากพื้นที่จัดเก็บชั่วคราวเต็ม
-        }
+        safeStorage.set('nuchDesign_colorBackup', colorData);
     }
 
     function undo() {
@@ -1508,8 +1512,8 @@
 
     function resetAll() {
         if (confirm("ต้องการรีเซ็ตงานทั้งหมดใช่หรือไม่?")) {
-            localStorage.removeItem('nuchDesign_colorBackup');
-            localStorage.removeItem('nuchDesign_backup');
+            safeStorage.remove('nuchDesign_colorBackup');
+            safeStorage.remove('nuchDesign_backup');
             location.reload();
         }
     }
@@ -1535,7 +1539,6 @@
 
         if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) return;
 
-        // โหมดดูดสี
         if (isEyedropperMode) {
             const pixel = ctx.getImageData(x, y, 1, 1).data;
             const hex = "#" + ((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1);
@@ -1545,7 +1548,6 @@
         }
 
         const targetPixel = ctx.getImageData(x, y, 1, 1).data;
-        // ป้องกันการเทสีทับเส้นขอบสีดำ
         if (targetPixel[0] < 80 && targetPixel[1] < 80 && targetPixel[2] < 80) return;
 
         const fillRGB = hexToRgb(document.getElementById('colorPicker').value);
@@ -1559,11 +1561,9 @@
         const w = canvas.width;
         const h = canvas.height;
 
-        // อ่านขอบเขตจากภาพรวมที่มองเห็น (ctx) เพื่อไม่ให้สีล้นข้ามเส้น Template
         const viewImg = ctx.getImageData(0, 0, w, h);
         const viewData = viewImg.data;
 
-        // เขียนสีลงในชั้น colorCanvas โดยตรง
         const colorImg = colorCtx.getImageData(0, 0, w, h);
         const colorData = colorImg.data;
 
@@ -1572,7 +1572,6 @@
         const targetG = viewData[startIdx + 1];
         const targetB = viewData[startIdx + 2];
 
-        // ถ้าสีเดิมเหมือนสีที่กำลังจะเทอยู่แล้ว ให้ข้าม
         if (
             Math.abs(targetR - fillColor.r) < 5 &&
             Math.abs(targetG - fillColor.g) < 5 &&
@@ -1687,9 +1686,7 @@
                 const posX = tempCanvas.width - wm.width;
                 const posY = tempCanvas.height - wm.height;
                 tCtx.drawImage(wm, posX, posY, wm.width, wm.height);
-            } catch (e) {
-                console.warn('Watermark draw failed:', e);
-            }
+            } catch (e) {}
             triggerDownload();
         };
 
