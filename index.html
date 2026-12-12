@@ -1,681 +1,1294 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Design Nuch Potchaman - Pro Edition</title>    
+    <title>Design Nuch Potchaman - Studio Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 10px; background: #f0f0f0; touch-action: manipulation; }
-        .container { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 1000px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
-        .main-layout { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
-        
-            /* แก้ไขพื้นที่ Canvas ให้รองรับการเลื่อนเมื่อซูม */
-            /* พื้นที่ทำงานหลัก */
-        .canvas-area { 
-            flex: 2; 
-            min-width: 300px; 
-            height: 60vh; /* กำหนดความสูงพื้นที่ทำงาน */
-            overflow: auto; /* ให้เกิดแถบเลื่อนเมื่อซูม */
-            background: #ccc; 
-            border: 2px solid #ddd; 
-            border-radius: 8px; 
+        :root {
+            --bg-workspace: #F1F3F6;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F8FAFC;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --accent-blue: #2563EB;
+            --accent-blue-soft: #EFF6FF;
+            --accent-amber: #F59E0B;
+            --accent-amber-soft: #FFFBEB;
+            --accent-purple: #7C3AED;
+            --accent-purple-soft: #F5F3FF;
+            --accent-green: #10B981;
+            --accent-red: #EF4444;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-workspace);
+            color: var(--text-primary);
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* ================= TOP BAR (Canva / Figma Style) ================= */
+        .topbar {
+            height: 54px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .topbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            padding-right: 6px;
+        }
+
+        .brand-tag {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            letter-spacing: 0.4px;
+        }
+
+        .icon-btn {
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-subtle);
+            border-color: #CBD5E1;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.97);
+        }
+
+        .icon-btn.danger {
+            color: var(--accent-red);
+        }
+        .icon-btn.danger:hover {
+            background: #FEF2F2;
+            border-color: #FECACA;
+        }
+
+        .icon-btn.primary {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+            font-weight: 600;
+        }
+        .icon-btn.primary:hover {
+            background: #059669;
+        }
+
+        .zoom-pill {
+            display: flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2px;
+            height: 34px;
+        }
+
+        .zoom-pill button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-pill button:hover {
+            background: var(--bg-surface);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .zoom-readout {
+            min-width: 50px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .filename-input {
+            height: 34px;
+            width: 135px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0 10px;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text-primary);
+            background: var(--bg-subtle);
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .filename-input:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-blue);
+        }
+
+        /* ================= WORKSPACE CANVAS ================= */
+        .workspace-stage {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-area {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: #EEF1F5;
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+            display: flex;
+            padding: 40px;
+        }
+
+        .canvas-area.move-mode {
+            cursor: grab;
+        }
+        .canvas-area.move-mode:active {
+            cursor: grabbing;
+        }
+        .canvas-area.move-mode canvas {
+            pointer-events: none;
+        }
+
+        #canvasWrapper {
+            position: relative;
+            transform-origin: 0 0;
+            margin: auto;
+            flex-shrink: 0;
+        }
+
+        canvas {
+            display: block;
+            background: white;
+            touch-action: none;
+            transform-origin: 0 0;
+            box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05);
+            border-radius: 2px;
+            cursor: crosshair;
+        }
+
+        /* Active Mode Floating Pill (Top-Left of Canvas) */
+        .status-pill {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+        }
+
+        /* ================= IBISPAINT FLOATING REFERENCE WINDOW ================= */
+        .ref-window {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 230px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            z-index: 50;
+            overflow: hidden;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .ref-window.hidden {
+            display: none;
+        }
+
+        .ref-header {
+            padding: 8px 12px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: move;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ref-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mini-icon-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .mini-icon-btn:hover {
+            background: #E2E8F0;
+            color: var(--text-primary);
+        }
+
+        .ref-body {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ref-window.minimized .ref-body {
+            display: none;
+        }
+        .ref-window.minimized {
+            width: auto;
+        }
+
+        .ref-upload-bar {
+            display: flex;
+            gap: 6px;
+        }
+
+        .ref-image-box {
+            width: 100%;
+            min-height: 90px;
+            max-height: 170px;
+            background: var(--bg-subtle);
+            border: 1px dashed #CBD5E1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
             position: relative;
         }
 
-        /* โหมดเลื่อนภาพสำหรับมือถือ */
-        .canvas-area.move-mode canvas { pointer-events: none; }
-
-        #canvasWrapper { position: relative; transform-origin: 0 0; margin: auto; }
-        canvas { 
-            display: block; 
-            background: white; 
-            touch-action: none; 
-            transform-origin: 0 0; /* ซูมจากมุมซ้ายบน */
-            box-shadow: 0 0 30px rgba(0,0,0,0.2); /* แก้จาก 15px เป็น 30px */
-            }
-        
-        .controls { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-        .btn { padding: 10px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; color: white; font-size: 12px; }
-        .btn-blue { background: #3498db; }
-        .btn-yellow { background: #f1c40f; color: #333; }
-        .btn-green { background: #27ae60; }
-        .btn-red { background: #e74c3c; }
-        .btn-purple { background: #9b59b6; }
-        .btn-gray { background: #95a5a6; color: white; }
-        .btn-gray:hover { background: #7f8c8d; }
-
-        /* Sidebar & Popups */
-        .sidebar { 
-            flex: 1; min-width: 250px; background: #fff; border: 1px solid #ddd; 
-            border-radius: 8px; padding: 15px; display: none; position: relative;
-        }
-        .sidebar.active { display: block; }
-        .close-sidebar { position: absolute; right: 10px; top: 10px; cursor: pointer; font-weight: bold; color: red; }
-
-        /* Palette 20 Colors */
-        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
-        .swatch { width: 100%; aspect-ratio: 1/1; border-radius: 5px; border: 1px solid #ddd; cursor: pointer; }
-        .swatch.selected { border: 2px solid #000; transform: scale(1.1); }
-
-        .layer-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
-        .cat-tabs { display: flex; gap: 5px; margin-bottom: 10px; border-bottom: 1px solid #ddd; }
-        .tab-btn { padding: 8px 12px; cursor: pointer; border: none; background: #eee; border-radius: 5px 5px 0 0; }
-        .tab-btn.active { background: #3498db; color: white; }
-        .preset-group { display: none; }
-        .preset-group.active { display: block; }
-        .preset-btn { background: #eee; border: 1px solid #ccc; padding: 8px; margin: 4px 0; width: 100%; text-align: left; border-radius: 4px; font-size: 12px; }
-
-        #refImagePreview { max-width: 100%; height: auto; margin-top: 10px; border: 1px solid #ddd; display: block; }
-
-        /* Floating Action Button (FAB) */
-        .fab-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            display: flex;
-            flex-direction: column-reverse;
-            align-items: center;
-            gap: 10px;
-            z-index: 9999;
-        }
-
-        .fab-main {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: #3498db;
-            color: white;
-            border: none;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            font-size: 24px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.3s;
-        }
-
-        .fab-container.active .fab-main { 
-            transform: rotate(45deg); background: #e74c3c; 
-        }
-
-        .fab-menu {
+        #refImagePreview {
+            max-width: 100%;
+            max-height: 170px;
+            object-fit: contain;
             display: none;
-            flex-direction: column-reverse;
-            gap: 10px;
-            transition: all 0.3s;
+            cursor: crosshair;
         }
 
-        .fab-container.active .fab-menu { display: flex; }
+        .ref-placeholder {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 12px;
+        }
 
-        .fab-item {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
+        #refNote {
+            width: 100%;
+            height: 58px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 7px 9px;
+            font-family: inherit;
+            font-size: 12px;
+            resize: none;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            outline: none;
+        }
+        #refNote:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-blue);
+        }
+
+        /* ================= IBISPAINT BOTTOM DOCK BAR ================= */
+        .ibis-dock-wrapper {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: max-content;
+            max-width: calc(100vw - 20px);
+        }
+
+        .ibis-dock {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            border-radius: 18px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .dock-tool {
+            min-width: 62px;
+            height: 54px;
             border: none;
+            background: transparent;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-family: inherit;
+            transition: all 0.15s ease;
+            position: relative;
+            padding: 4px 8px;
+        }
+
+        .dock-tool:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .dock-tool.active {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .dock-tool.move-active {
+            background: var(--accent-amber-soft);
+            color: #D97706;
+            font-weight: 600;
+        }
+
+        .dock-tool.eyedrop-active {
+            background: var(--accent-purple-soft);
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .dock-icon {
+            font-size: 19px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 22px;
+        }
+
+        .dock-label {
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .dock-divider {
+            width: 1px;
+            height: 30px;
+            background: var(--border-color);
+            margin: 0 3px;
+            flex-shrink: 0;
+        }
+
+        .live-color-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 0 1.5px #94A3B8;
+            background: #D4AF37;
+            transition: background 0.15s;
+        }
+
+        .layer-count-badge {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: var(--accent-blue);
             color: white;
-            font-size: 24px;
-            font-weight: bold;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ================= IBISPAINT POPOVER DRAWERS ================= */
+        .popover-panel {
+            position: fixed;
+            bottom: 86px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 360px;
+            max-width: calc(100vw - 24px);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            box-shadow: var(--shadow-lg);
+            padding: 16px;
+            z-index: 95;
+            display: none;
+            animation: popUp 0.16s ease-out;
+        }
+
+        .popover-panel.active {
+            display: block;
+        }
+
+        @keyframes popUp {
+            from { opacity: 0; transform: translate(-50%, 8px) scale(0.98); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+
+        .popover-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .popover-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .close-popover {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-popover:hover {
+            background: #E2E8F0;
+            color: var(--text-primary);
+        }
+
+        /* Color Palette Grid (20 Standard Gown Colors) */
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        #colorPicker {
+            width: 52px;
+            height: 38px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .hex-badge {
+            font-family: 'Inter', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .swatch {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+
+        .swatch:hover {
+            transform: scale(1.06);
+        }
+
+        .swatch.selected {
+            box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--accent-blue);
+            transform: scale(1.06);
+        }
+
+        .swatch-name-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            min-height: 16px;
+        }
+
+        .tolerance-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-top: 8px;
+        }
+
+        /* Templates Tabs & Grid */
+        .cat-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            padding: 7px 4px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-surface);
+            color: var(--accent-blue);
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .preset-group {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .preset-group.active {
+            display: grid;
+        }
+
+        .preset-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover {
+            background: var(--accent-blue-soft);
+            border-color: #BFDBFE;
+            color: var(--accent-blue);
+        }
+
+        /* Layers List */
+        #layerList {
+            max-height: 230px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 12px;
+            gap: 6px;
+        }
+
+        .layer-item.hidden-layer {
+            opacity: 0.55;
+        }
+
+        .layer-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .layer-vis-btn {
+            border: none;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 26px;
+            height: 26px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            line-height: 1.2;
-            padding: 5px;
+            font-size: 13px;
+            flex-shrink: 0;
         }
 
-        .fab-item-paint { 
-            background: #f1c40f; color: #333; 
+        .layer-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
         }
 
-        .fab-item-palette { 
-            background: #9b59b6; 
+        .layer-controls button {
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 11px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .layer-controls button:hover {
+            background: #E2E8F0;
+        }
+        .layer-controls button.del-btn {
+            color: var(--accent-red);
         }
 
-        /* สีเหลืองสำหรับปุ่ม Undo ใน FAB */
-        .fab-item-undo { 
-            background: #f1c40f; color: #333; 
+        /* Responsive Tweaks for Mobile/Tablet */
+        @media (max-width: 720px) {
+            .brand-badge span.title-text { display: none; }
+            .filename-input { width: 95px; }
+            .btn-text-hide { display: none; }
+            .ref-window { width: 185px; }
+            .canvas-area { padding: 20px; }
         }
-
-        /* สีเพิ่มเติมสำหรับปุ่มใน FAB */
-        .fab-item-layer { 
-        background: #3498db; 
-        }
-
-        .fab-item-template { 
-        background: #3498db; 
-        }
-
-        .fab-item-save { 
-        background: #27ae60; 
-        }
-
-        .fab-item-reset { 
-        background: #e74c3c; 
-        }
-
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Design Nuch Potchaman Pro</h2>
-    
-    <div class="controls">
-        <button class="btn btn-blue" onclick="toggleSidebar('layers')">Layers List</button>
-        <button class="btn btn-blue" onclick="toggleSidebar('presets')">Templates</button>
-        <button class="btn btn-purple" onclick="toggleSidebar('colors')">Palette (20)</button>
-        <button id="moveModeBtn" class="btn btn-yellow" onclick="toggleMoveMode()">Mode: Paint</button>
-        <button id="eyeDropperBtn" class="btn btn-gray" onclick="toggleEyedropper()">โหมดดูดสี: ปิด</button>
-        <button class="btn btn-yellow" onclick="undo()">Undo</button>
-        <button class="btn btn-green" onclick="saveImage()">Save + Watermark</button>
-        <button class="btn btn-gray" onclick="saveImageNoWatermark()">Save (No WM)</button>
-        <button class="btn btn-red" onclick="resetAll()">Reset All</button>
+<!-- ================= TOP STUDIO BAR ================= -->
+<header class="topbar">
+    <div class="topbar-group">
+        <div class="brand-badge">
+            <span style="font-size: 18px;">🎓</span>
+            <span class="title-text">Design Nuch Potchaman</span>
+            <span class="brand-tag">PRO</span>
+        </div>
+        <button class="icon-btn" onclick="undo()" title="ย้อนกลับ (Undo)">
+            ↩ <span class="btn-text-hide">Undo</span>
+        </button>
+        <button class="icon-btn danger" onclick="resetAll()" title="ล้างงานทั้งหมด">
+            🗑️ <span class="btn-text-hide">ล้างงาน</span>
+        </button>
     </div>
 
-    <div class="tool-box">
-
-        <div class="sidebar active" style="flex: 0.5; min-width: 200px;">
-            <strong>Reference Image</strong>
-            <input type="file" id="refLoader" accept="image/*" style="font-size:10px; width:100%;">
-            <img id="refImagePreview" src="" alt="No Reference Loaded" onerror="this.style.display='none'">
-            <textarea id="refNote" placeholder="Write notes here..." style="width:100%; height:80px; margin-top:10px; font-size:12px;"></textarea>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <strong>Zoom:</strong>
-                <button class="btn btn-blue" onclick="changeZoom(-0.1)" style="width:40px; font-size:18px;">-</button>
-                <span id="zoomLevel" style="min-width:50px; text-align:center; font-weight:bold;">100%</span>
-                <button class="btn btn-blue" onclick="changeZoom(0.1)" style="width:40px; font-size:18px;">+</button>
-            </div>
+    <div class="topbar-group">
+        <div class="zoom-pill">
+            <button onclick="changeZoom(-0.15)" title="ซูมออก">−</button>
+            <span id="zoomLevel" class="zoom-readout" onclick="fitCanvasToScreen()" title="แตะเพื่อปรับพอดีหน้าจอ">100%</span>
+            <button onclick="changeZoom(0.15)" title="ซูมเข้า">+</button>
         </div>
-    
+        <button class="icon-btn" onclick="fitCanvasToScreen()" title="พอดีจอ">
+            ⛶ <span class="btn-text-hide">พอดีจอ</span>
+        </button>
     </div>
 
-    <div class="main-layout">
-        <div id="sidebarLayers" class="sidebar">
-            <span class="close-sidebar" onclick="toggleSidebar('layers')">[ X ]</span>
-            <strong>Layer Management</strong>
-            <div id="layerList"></div>
-            <hr>
-            <input type="file" id="imageLoader" accept="image/*" style="display:none;">
-            <button class="btn btn-blue" style="width:100%" onclick="document.getElementById('imageLoader').click()">+ Upload Custom Layer</button>
-            <button class="btn btn-yellow" style="width:100%; margin-top:10px;" onclick="centerContent()">Center View</button>
-        </div>
+    <div class="topbar-group">
+        <input type="text" id="fileName" class="filename-input" placeholder="ตั้งชื่อไฟล์..." value="แบบชุดครุย">
+        <button class="icon-btn primary" onclick="saveImage()" title="บันทึกภาพพร้อมลายน้ำ">
+            ✅ <span>Save<span class="btn-text-hide"> + ลายน้ำ</span></span>
+        </button>
+        <button class="icon-btn" onclick="saveImageNoWatermark()" title="บันทึกภาพไม่มีลายน้ำ">
+            💾 <span class="btn-text-hide">No WM</span>
+        </button>
+    </div>
+</header>
 
-        <div id="sidebarPresets" class="sidebar">
-            <span class="close-sidebar" onclick="toggleSidebar('presets')">[ X ]</span>
-            <div class="cat-tabs">
-                <button class="tab-btn active" onclick="showTab('เสื้อครุย')">เสื้อครุย</button>
-                <button class="tab-btn" onclick="showTab('แขน')">แขน</button>
-                <button class="tab-btn" onclick="showTab('หมวก')">หมวก</button>
-                <button class="tab-btn" onclick="showTab('แผ่นหมวก')">แผ่นหมวก</button>
-            </div>
+<!-- ================= MAIN CANVAS WORKSPACE ================= -->
+<main class="workspace-stage">
+    <!-- Status Indicator -->
+    <div class="status-pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">โหมดลงสี (แตะพื้นที่ว่างเพื่อเทสี)</span>
+    </div>
 
-            <div id="เสื้อครุย" class="preset-group active">
-                <button class="preset-btn" onclick="addPreset('มาตราฐาน', 'แบบชุดครุย/เสื้อ/Original.png')">มาตราฐาน</button>
-                <button class="preset-btn" onclick="addPreset('มาตราฐาน +1', 'แบบชุดครุย/เสื้อ/Origin +1.png')">มาตราฐาน +1</button>
-                <button class="preset-btn" onclick="addPreset('เฉพาะใหญ่', 'แบบชุดครุย/เสื้อ/Big Only.png')">เฉพาะใหญ่</button>
-                <button class="preset-btn" onclick="addPreset('สลับใหญ่เล็ก', 'แบบชุดครุย/เสื้อ/Switch BS.png')">สลับใหญ่เล็ก</button>
-                <button class="preset-btn" onclick="addPreset('2 แถบเท่า', 'แบบชุดครุย/เสื้อ/2 Lines.png')">2 แถบเท่า</button>
-                <button class="preset-btn" onclick="addPreset('3 แถบเท่า', 'แบบชุดครุย/เสื้อ/3 Lines.png')">3 แถบเท่า</button>
-            </div>
-            <div id="แขน" class="preset-group">
-                <button class="preset-btn" onclick="addPreset('แถบแขน 1', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 1.png')">แถบแขน 1</button>
-                <button class="preset-btn" onclick="addPreset('แถบแขน 2', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 2.png')">แถบแขน 2</button>
-                <button class="preset-btn" onclick="addPreset('แถบแขน 3', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 3.png')">แถบแขน 3</button>
-            </div>
-            <div id="หมวก" class="preset-group">
-                <button class="preset-btn" onclick="addPreset('หมวกเปล่า', 'แบบชุดครุย/หมวก/Cap.png')">หมวกเปล่า</button>
-                <button class="preset-btn" onclick="addPreset('แถบผ้าหมวก', 'แบบชุดครุย/หมวก/Hat Piping.png')">แถบผ้าหมวก</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/หมวก/Ribbon 1.png')">ริบบิ้น 1</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/หมวก/Ribbon 2.png')">ริบบิ้น 2</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/หมวก/Ribbon 3.png')">ริบบิ้น 3</button>
-            </div>
-            <div id="แผ่นหมวก" class="preset-group">
-                <button class="preset-btn" onclick="addPreset('แผ่นหมวกเปล่า', 'แบบชุดครุย/แผ่นหมวก/Cap Sheet.png')">แผ่นหมวกเปล่า</button>
-                <button class="preset-btn" onclick="addPreset('แถบผ้า', 'แบบชุดครุย/แผ่นหมวก/Hat Piping.png')">แถบผ้า</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/แผ่นหมวก/Ribbon 1.png')">ริบบิ้น 1</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/แผ่นหมวก/Ribbon 2.png')">ริบบิ้น 2</button>
-                <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/แผ่นหมวก/Ribbon 3.png')">ริบบิ้น 3</button>
+    <!-- ibisPaint-style Floating Reference Window -->
+    <aside class="ref-window" id="refWindow">
+        <div class="ref-header" id="refDragHandle">
+            <span>🖼️ รูปอ้างอิง & โน้ต</span>
+            <div class="ref-header-actions">
+                <button class="mini-icon-btn" onclick="toggleEyedropper()" title="ดูดสีจากรูปอ้างอิง">🧪</button>
+                <button class="mini-icon-btn" onclick="toggleMinimizeRef()" id="minRefBtn" title="ย่อ/ขยาย">▾</button>
+                <button class="mini-icon-btn" onclick="toggleRefWindow()" title="ปิดหน้าต่าง">✕</button>
             </div>
         </div>
-
-        <div id="sidebarColors" class="sidebar">
-            <span class="close-sidebar" onclick="toggleSidebar('colors')">[ X ]</span>
-            <strong>Color Shortcuts</strong><br>
-            <input type="color" id="colorPicker" value="#ff0000" style="width:100%; height:40px; margin-top:10px;">
-            <button class="btn btn-green" style="width:100%; margin-top:5px;" onclick="saveToPalette()">Save current color to slot</button>
-            <div class="palette-grid" id="paletteGrid"></div>
-        </div>
-
-        <div class="canvas-area" id="scrollArea">
-            <div id="canvasWrapper">
-                <canvas id="canvas"></canvas>
+        <div class="ref-body">
+            <div class="ref-upload-bar">
+                <input type="file" id="refLoader" accept="image/*" style="display:none;">
+                <button class="icon-btn" style="width:100%; height:28px; font-size:11px;" onclick="document.getElementById('refLoader').click()">
+                    + เลือกรูปตัวอย่างลูกค้า
+                </button>
             </div>
+            <div class="ref-image-box" id="refImageBox">
+                <span class="ref-placeholder" id="refPlaceholder">ยังไม่มีรูปอ้างอิง<br>(อัปโหลดเพื่อเทียบสี/ดูดสีได้)</span>
+                <img id="refImagePreview" src="" alt="Reference">
+            </div>
+            <textarea id="refNote" placeholder="จดรายละเอียดลูกค้า เช่น สีแถบ, สีพื้น, จำนวน..."></textarea>
+        </div>
+    </aside>
+
+    <!-- Scrollable & Zoomable Canvas Area -->
+    <div class="canvas-area" id="scrollArea">
+        <div id="canvasWrapper">
+            <canvas id="canvas"></canvas>
         </div>
     </div>
-</div>
+</main>
+
+<!-- ================= IBISPAINT-STYLE POPOVER PANELS ================= -->
+
+<!-- 1. Color & 20 Standard Gown Palette Popover -->
+<section id="popoverColors" class="popover-panel">
+    <div class="popover-header">
+        <span class="popover-title">🎨 จานสีมาตรฐานชุดครุย (20 ช่อง)</span>
+        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+    </div>
+
+    <div class="color-picker-row">
+        <input type="color" id="colorPicker" value="#D4AF37">
+        <span class="hex-badge" id="hexDisplay">#D4AF37</span>
+        <button class="icon-btn primary" style="flex:1;" onclick="saveToPalette()">บันทึกสีลงช่อง</button>
+    </div>
+
+    <div class="swatch-name-hint" id="swatchNameHint">ทองมาตรฐาน (Gold)</div>
+    <div class="palette-grid" id="paletteGrid"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <button class="icon-btn" style="font-size:11px; height:28px;" onclick="resetDefaultPalette()">↺ รีเซ็ตสีมาตรฐานชุดครุย</button>
+        <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary);">
+            <span>ความเนียนขอบ:</span>
+            <input type="range" id="toleranceRange" min="10" max="100" value="40" style="width:70px;">
+        </div>
+    </div>
+</section>
+
+<!-- 2. Gown Templates Popover -->
+<section id="popoverPresets" class="popover-panel">
+    <div class="popover-header">
+        <span class="popover-title">👘 เลือกแบบชุดครุย (Templates)</span>
+        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+    </div>
+
+    <div class="cat-tabs">
+        <button class="tab-btn active" onclick="showTab(event, 'เสื้อครุย')">เสื้อครุย</button>
+        <button class="tab-btn" onclick="showTab(event, 'แขน')">แขน</button>
+        <button class="tab-btn" onclick="showTab(event, 'หมวก')">หมวก</button>
+        <button class="tab-btn" onclick="showTab(event, 'แผ่นหมวก')">แผ่นหมวก</button>
+    </div>
+
+    <div id="เสื้อครุย" class="preset-group active">
+        <button class="preset-btn" onclick="addPreset('มาตราฐาน', 'แบบชุดครุย/เสื้อ/Original.png')"><span>มาตราฐาน</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('มาตราฐาน +1', 'แบบชุดครุย/เสื้อ/Origin +1.png')"><span>มาตราฐาน +1</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('เฉพาะใหญ่', 'แบบชุดครุย/เสื้อ/Big Only.png')"><span>เฉพาะใหญ่</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('สลับใหญ่เล็ก', 'แบบชุดครุย/เสื้อ/Switch BS.png')"><span>สลับใหญ่เล็ก</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('2 แถบเท่า', 'แบบชุดครุย/เสื้อ/2 Lines.png')"><span>2 แถบเท่า</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('3 แถบเท่า', 'แบบชุดครุย/เสื้อ/3 Lines.png')"><span>3 แถบเท่า</span><span>+</span></button>
+    </div>
+
+    <div id="แขน" class="preset-group">
+        <button class="preset-btn" onclick="addPreset('แถบแขน 1', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 1.png')"><span>แถบแขน 1</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('แถบแขน 2', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 2.png')"><span>แถบแขน 2</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('แถบแขน 3', 'แบบชุดครุย/เสื้อ/Chevrons/Chevron 3.png')"><span>แถบแขน 3</span><span>+</span></button>
+    </div>
+
+    <div id="หมวก" class="preset-group">
+        <button class="preset-btn" onclick="addPreset('หมวกเปล่า', 'แบบชุดครุย/หมวก/Cap.png')"><span>หมวกเปล่า</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('แถบผ้าหมวก', 'แบบชุดครุย/หมวก/Hat Piping.png')"><span>แถบผ้าหมวก</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/หมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/หมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/หมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
+    </div>
+
+    <div id="แผ่นหมวก" class="preset-group">
+        <button class="preset-btn" onclick="addPreset('แผ่นหมวกเปล่า', 'แบบชุดครุย/แผ่นหมวก/Cap Sheet.png')"><span>แผ่นหมวกเปล่า</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('แถบผ้า', 'แบบชุดครุย/แผ่นหมวก/Hat Piping.png')"><span>แถบผ้า</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 1', 'แบบชุดครุย/แผ่นหมวก/Ribbon 1.png')"><span>ริบบิ้น 1</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 2', 'แบบชุดครุย/แผ่นหมวก/Ribbon 2.png')"><span>ริบบิ้น 2</span><span>+</span></button>
+        <button class="preset-btn" onclick="addPreset('ริบบิ้น 3', 'แบบชุดครุย/แผ่นหมวก/Ribbon 3.png')"><span>ริบบิ้น 3</span><span>+</span></button>
+    </div>
+</section>
+
+<!-- 3. Layers Management Popover -->
+<section id="popoverLayers" class="popover-panel">
+    <div class="popover-header">
+        <span class="popover-title">📑 จัดการเลเยอร์ (Layers)</span>
+        <button class="close-popover" onclick="closeAllPopovers()">✕</button>
+    </div>
+
+    <div id="layerList"></div>
+
+    <div style="display:flex; gap:8px;">
+        <input type="file" id="imageLoader" accept="image/*" style="display:none;">
+        <button class="icon-btn primary" style="flex:1;" onclick="document.getElementById('imageLoader').click()">+ อัปโหลดรูปเพิ่ม</button>
+        <button class="icon-btn" onclick="centerContent()">จัดกึ่งกลาง</button>
+    </div>
+</section>
+
+<!-- ================= IBISPAINT BOTTOM TOOLBAR DOCK ================= -->
+<nav class="ibis-dock-wrapper">
+    <div class="ibis-dock">
+        <button id="dockPaintBtn" class="dock-tool active" onclick="setMode('paint')">
+            <span class="dock-icon">🪣</span>
+            <span class="dock-label">เทสี</span>
+        </button>
+
+        <button id="dockMoveBtn" class="dock-tool" onclick="setMode('move')">
+            <span class="dock-icon">✋</span>
+            <span class="dock-label">เลื่อนภาพ</span>
+        </button>
+
+        <button id="dockEyeBtn" class="dock-tool" onclick="toggleEyedropper()">
+            <span class="dock-icon">🧪</span>
+            <span class="dock-label">ดูดสี</span>
+        </button>
+
+        <div class="dock-divider"></div>
+
+        <button id="dockColorBtn" class="dock-tool" onclick="togglePopover('popoverColors', this)">
+            <span class="dock-icon"><span class="live-color-circle" id="liveColorCircle"></span></span>
+            <span class="dock-label">จานสี</span>
+        </button>
+
+        <button id="dockPresetBtn" class="dock-tool" onclick="togglePopover('popoverPresets', this)">
+            <span class="dock-icon">👘</span>
+            <span class="dock-label">แบบชุดครุย</span>
+        </button>
+
+        <button id="dockLayerBtn" class="dock-tool" onclick="togglePopover('popoverLayers', this)">
+            <span class="layer-count-badge" id="layerCountBadge">1</span>
+            <span class="dock-icon">📑</span>
+            <span class="dock-label">เลเยอร์</span>
+        </button>
+
+        <div class="dock-divider"></div>
+
+        <button id="dockRefBtn" class="dock-tool active" onclick="toggleRefWindow()">
+            <span class="dock-icon">🖼️</span>
+            <span class="dock-label">รูปอ้างอิง</span>
+        </button>
+    </div>
+</nav>
 
 <script>
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    // แผ่นใสสำหรับเก็บภาพต้นฉบับแต่ละเลเยอร์
-    const offCanvas = document.createElement('canvas');
-    const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
-
-    // แผ่นใสสำหรับเก็บสีที่ระบาย (เพื่อไม่ให้สีหาย)
+    // แผ่นใสสำหรับเก็บเฉพาะสีที่ลง (แยกจากเส้น Template ทำให้เปลี่ยน/ซ่อน Layer แล้วสีไม่หาย)
     const colorCanvas = document.createElement('canvas');
     const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+
     const watermarkUrl = 'แบบชุดครุย/watermark.png';
 
-    let layers = []; 
+    let layers = [];
     let history = [];
     let currentZoom = 1;
-    let minZoom = 0.1; // ตัวแปรเก็บค่าซูมต่ำสุดที่จะถูกคำนวณใหม่เมื่อโหลดภาพ
+    let minZoom = 0.1;
     let isMoveMode = false;
+    let isEyedropperMode = false;
     let selectedPaletteIndex = 0;
 
-    // ระบบ Auto-Save และสร้างพื้นหลังเริ่มต้น
-        window.onload = () => {
-            const lastSession = localStorage.getItem('nuchDesign_backup');
-            if(lastSession) {
-                const img = new Image();
-                img.onload = () => {
-                    canvas.width = img.width; 
-                    canvas.height = img.height;
-                    offCanvas.width = img.width; 
-                    offCanvas.height = img.height;
-                    colorCanvas.width = img.width; 
-                    colorCanvas.height = img.height;
-                
-                    ctx.drawImage(img, 0, 0);
-                    offCtx.drawImage(img, 0, 0);
-                
-                    fitCanvasToScreen();
-                    saveHistory();
-                };
-                img.src = lastSession;
-            } else {
-                // กรณีไม่มีงานเก่าค้างอยู่ ให้สร้างพื้นหลังสีขาวขนาด 2481*3508 ทันที
-                createDefaultBackground();
-            }
-        };
+    // ชุดสีมาตรฐานชุดครุยและแถบผ้า 20 สี
+    const DEFAULT_GOWN_PALETTE = [
+        { hex: '#D4AF37', name: 'ทองมาตรฐาน (Gold)' },
+        { hex: '#F3E5AB', name: 'ทองอ่อน / ครีม (Champagne)' },
+        { hex: '#C0C0C0', name: 'เงิน (Silver)' },
+        { hex: '#800020', name: 'แดงเลือดหมู (Maroon)' },
+        { hex: '#DC2626', name: 'แดงสด (Crimson Red)' },
+        { hex: '#1E3A8A', name: 'กรมท่า (Navy Blue)' },
+        { hex: '#2563EB', name: 'น้ำเงิน (Royal Blue)' },
+        { hex: '#38BDF8', name: 'ฟ้า (Sky Blue)' },
+        { hex: '#14532D', name: 'เขียวไพร (Forest Green)' },
+        { hex: '#16A34A', name: 'เขียวสด (Emerald Green)' },
+        { hex: '#6B21A8', name: 'ม่วงเข้ม (Royal Purple)' },
+        { hex: '#A855F7', name: 'ม่วงอ่อน (Violet)' },
+        { hex: '#DB2777', name: 'ชมพูบานเย็น (Magenta)' },
+        { hex: '#F472B6', name: 'ชมพูอ่อน (Soft Pink)' },
+        { hex: '#EA580C', name: 'ส้มแสด (Orange)' },
+        { hex: '#EAB308', name: 'เหลือง (Yellow)' },
+        { hex: '#78350F', name: 'น้ำตาล (Brown)' },
+        { hex: '#FFFFFF', name: 'ขาว (White)' },
+        { hex: '#4B5563', name: 'เทาเข้ม (Charcoal)' },
+        { hex: '#111827', name: 'ดำ (Black)' }
+    ];
 
-    // สร้างช่องสี 20 ช่อง
-    const paletteGrid = document.getElementById('paletteGrid');
-    let paletteColors = JSON.parse(localStorage.getItem('nuchPalette')) || Array(20).fill('#ffffff');
+    let paletteColors = JSON.parse(localStorage.getItem('nuchPalette_v2')) || DEFAULT_GOWN_PALETTE.map(c => ({ ...c }));
+
+    // ================= INITIALIZATION =================
+    window.onload = () => {
+        initPalette();
+        syncColorUI(paletteColors[0].hex, paletteColors[0].name);
+
+        const lastSession = localStorage.getItem('nuchDesign_colorBackup');
+        if (lastSession) {
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                colorCanvas.width = img.width;
+                colorCanvas.height = img.height;
+                colorCtx.drawImage(img, 0, 0);
+                redrawAllLayers(false);
+                fitCanvasToScreen();
+                saveHistory();
+            };
+            img.src = lastSession;
+        } else {
+            createDefaultBackground();
+        }
+    };
+
+    function createDefaultBackground() {
+        canvas.width = 2481;
+        canvas.height = 3508;
+        colorCanvas.width = 2481;
+        colorCanvas.height = 3508;
+        colorCtx.fillStyle = '#FFFFFF';
+        colorCtx.fillRect(0, 0, colorCanvas.width, colorCanvas.height);
+
+        const bgCanvas = document.createElement('canvas');
+        bgCanvas.width = 2481;
+        bgCanvas.height = 3508;
+        const bgCtx = bgCanvas.getContext('2d');
+        bgCtx.fillStyle = '#FFFFFF';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        const img = new Image();
+        img.onload = () => {
+            layers.push({ name: 'พื้นหลังสีขาว', img: img, visible: true });
+            redrawAllLayers(true);
+            setTimeout(fitCanvasToScreen, 80);
+        };
+        img.src = bgCanvas.toDataURL();
+    }
+
+    // ================= COLOR & PALETTE SYSTEM =================
+    function syncColorUI(hex, label = 'สีที่เลือก') {
+        const cleanHex = hex.toUpperCase();
+        document.getElementById('colorPicker').value = cleanHex;
+        document.getElementById('hexDisplay').innerText = cleanHex;
+        document.getElementById('liveColorCircle').style.background = cleanHex;
+        document.getElementById('swatchNameHint').innerText = label;
+    }
+
+    document.getElementById('colorPicker').addEventListener('input', (e) => {
+        syncColorUI(e.target.value, 'สีกำหนดเอง (Custom)');
+    });
 
     function initPalette() {
+        const paletteGrid = document.getElementById('paletteGrid');
         paletteGrid.innerHTML = '';
-        paletteColors.forEach((color, i) => {
+        paletteColors.forEach((item, i) => {
             const div = document.createElement('div');
             div.className = 'swatch' + (i === selectedPaletteIndex ? ' selected' : '');
-            div.style.background = color;
+            div.style.background = item.hex;
+            div.title = `${item.name} (${item.hex})`;
             div.onclick = () => {
                 selectedPaletteIndex = i;
-                document.getElementById('colorPicker').value = color;
+                syncColorUI(item.hex, item.name);
                 initPalette();
             };
             paletteGrid.appendChild(div);
         });
     }
-    initPalette();
 
     function saveToPalette() {
-        const color = document.getElementById('colorPicker').value;
-        paletteColors[selectedPaletteIndex] = color;
-        localStorage.setItem('nuchPalette', JSON.stringify(paletteColors));
+        const color = document.getElementById('colorPicker').value.toUpperCase();
+        paletteColors[selectedPaletteIndex] = { hex: color, name: `สีที่บันทึก #${selectedPaletteIndex + 1}` };
+        try { localStorage.setItem('nuchPalette_v2', JSON.stringify(paletteColors)); } catch (e) {}
         initPalette();
+        syncColorUI(color, paletteColors[selectedPaletteIndex].name);
     }
 
-    // สลับโหมดเลื่อนภาพ / ลงสี
-    function toggleMoveMode() {
-        isMoveMode = !isMoveMode;
-        const btn = document.getElementById('moveModeBtn');
-        const area = document.getElementById('scrollArea');
-        if(isMoveMode) {
-            btn.innerText = "Mode: Move (เลื่อนภาพ)";
-            btn.style.background = "#e67e22";
-            area.classList.add('move-mode');
+    function resetDefaultPalette() {
+        paletteColors = DEFAULT_GOWN_PALETTE.map(c => ({ ...c }));
+        selectedPaletteIndex = 0;
+        try { localStorage.setItem('nuchPalette_v2', JSON.stringify(paletteColors)); } catch (e) {}
+        initPalette();
+        syncColorUI(paletteColors[0].hex, paletteColors[0].name);
+    }
+
+    // ================= MODES & IBISPAINT DOCK =================
+    function updateStatusPill() {
+        const dot = document.getElementById('statusDot');
+        const text = document.getElementById('statusText');
+        if (isEyedropperMode) {
+            dot.style.background = '#7C3AED';
+            text.innerText = 'โหมดดูดสี (แตะที่ชุดครุย หรือรูปอ้างอิง)';
+        } else if (isMoveMode) {
+            dot.style.background = '#F59E0B';
+            text.innerText = 'โหมดเลื่อนภาพ (ลากเพื่อเลื่อนดูงาน)';
         } else {
-            btn.innerText = "Mode: Paint (ลงสี)";
-            btn.style.background = "#f1c40f";
-            area.classList.remove('move-mode');
+            dot.style.background = '#2563EB';
+            text.innerText = 'โหมดเทสี (แตะพื้นที่ว่างเพื่อลงสี)';
         }
     }
 
-    function toggleSidebar(id) {
-        const el = document.getElementById('sidebar' + id.charAt(0).toUpperCase() + id.slice(1));
-        el.classList.toggle('active');
+    function setMode(mode) {
+        isEyedropperMode = false;
+        document.getElementById('dockEyeBtn').classList.remove('eyedrop-active');
+
+        const area = document.getElementById('scrollArea');
+        const paintBtn = document.getElementById('dockPaintBtn');
+        const moveBtn = document.getElementById('dockMoveBtn');
+
+        if (mode === 'move') {
+            isMoveMode = true;
+            area.classList.add('move-mode');
+            paintBtn.classList.remove('active');
+            moveBtn.classList.add('move-active');
+        } else {
+            isMoveMode = false;
+            area.classList.remove('move-mode');
+            moveBtn.classList.remove('move-active');
+            paintBtn.classList.add('active');
+        }
+        updateStatusPill();
     }
 
-    function showTab(id) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.preset-group').forEach(g => g.classList.remove('active'));
-        event.currentTarget.classList.add('active');
-        document.getElementById(id).classList.add('active');
+    function toggleEyedropper() {
+        isEyedropperMode = !isEyedropperMode;
+        const eyeBtn = document.getElementById('dockEyeBtn');
+        if (isEyedropperMode) {
+            eyeBtn.classList.add('eyedrop-active');
+            closeAllPopovers();
+        } else {
+            eyeBtn.classList.remove('eyedrop-active');
+        }
+        updateStatusPill();
     }
 
-    // ฟังก์ชัน Reference Image
+    function togglePopover(panelId, triggerBtn) {
+        const panel = document.getElementById(panelId);
+        const isAlreadyOpen = panel.classList.contains('active');
+        closeAllPopovers();
+        if (!isAlreadyOpen) {
+            panel.classList.add('active');
+            if (triggerBtn) triggerBtn.classList.add('active');
+        }
+    }
+
+    function closeAllPopovers() {
+        document.querySelectorAll('.popover-panel').forEach(p => p.classList.remove('active'));
+        ['dockColorBtn', 'dockPresetBtn', 'dockLayerBtn'].forEach(id => {
+            document.getElementById(id).classList.remove('active');
+        });
+    }
+
+    // ================= FLOATING REFERENCE WINDOW =================
+    function toggleRefWindow() {
+        const refWin = document.getElementById('refWindow');
+        const dockRefBtn = document.getElementById('dockRefBtn');
+        refWin.classList.toggle('hidden');
+        dockRefBtn.classList.toggle('active', !refWin.classList.contains('hidden'));
+    }
+
+    function toggleMinimizeRef() {
+        const refWin = document.getElementById('refWindow');
+        const btn = document.getElementById('minRefBtn');
+        refWin.classList.toggle('minimized');
+        btn.innerText = refWin.classList.contains('minimized') ? '▸' : '▾';
+    }
+
+    // Make Reference Window draggable
+    (function makeRefDraggable() {
+        const refWin = document.getElementById('refWindow');
+        const handle = document.getElementById('refDragHandle');
+        let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        const onStart = (clientX, clientY) => {
+            dragging = true;
+            const rect = refWin.getBoundingClientRect();
+            const parentRect = refWin.parentElement.getBoundingClientRect();
+            origLeft = rect.left - parentRect.left;
+            origTop = rect.top - parentRect.top;
+            refWin.style.right = 'auto';
+            refWin.style.left = origLeft + 'px';
+            refWin.style.top = origTop + 'px';
+            startX = clientX;
+            startY = clientY;
+        };
+
+        const onMove = (clientX, clientY) => {
+            if (!dragging) return;
+            const parentRect = refWin.parentElement.getBoundingClientRect();
+            const newLeft = Math.max(8, Math.min(parentRect.width - refWin.offsetWidth - 8, origLeft + (clientX - startX)));
+            const newTop = Math.max(8, Math.min(parentRect.height - refWin.offsetHeight - 8, origTop + (clientY - startY)));
+            refWin.style.left = newLeft + 'px';
+            refWin.style.top = newTop + 'px';
+        };
+
+        handle.addEventListener('mousedown', (e) => {
+            if (e.target.tagName === 'BUTTON') return;
+            onStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => dragging = false);
+
+        handle.addEventListener('touchstart', (e) => {
+            if (e.target.tagName === 'BUTTON') return;
+            onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (dragging) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', () => dragging = false);
+    })();
+
+    // Reference Image Upload & Eyedropper
     document.getElementById('refLoader').addEventListener('change', function(e) {
+        if (!e.target.files[0]) return;
         const reader = new FileReader();
         reader.onload = (event) => {
             const img = document.getElementById('refImagePreview');
             img.src = event.target.result;
             img.style.display = 'block';
+            document.getElementById('refPlaceholder').style.display = 'none';
         };
         reader.readAsDataURL(e.target.files[0]);
     });
 
-    // ฟังก์ชัน Upload Layer ภายนอก
-    document.getElementById('imageLoader').addEventListener('change', (e) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => addLayer(img, e.target.files[0].name);
-            img.src = event.target.result;
-        };
-        reader.readAsDataURL(e.target.files[0]);
-    });
-
-    // ปรับปรุงฟังก์ชัน fitCanvasToScreen เพื่อให้กำหนดค่าเริ่มต้นให้ปุ่ม
-    function fitCanvasToScreen() {
-        if (canvas.width === 0) return;
-        const scrollArea = document.getElementById('scrollArea');
-        const maxWidth = scrollArea.clientWidth - 40;
-        const maxHeight = scrollArea.clientHeight - 40;
-
-        const scaleX = maxWidth / canvas.width;
-        const scaleY = maxHeight / canvas.height;
-        
-        minZoom = Math.min(scaleX, scaleY); // กำหนดค่าซูมที่พอดีจอเป็นค่าต่ำสุด
-        if (minZoom > 1) minZoom = 1;
-
-        currentZoom = minZoom; // เริ่มต้นที่ขนาดพอดีจอ
-        applyZoom();
-    }
-
-    // ฟังก์ชันใหม่สำหรับการเปลี่ยนระดับการซูมทีละขั้น
-    function changeZoom(delta) {
-        // คำนวณค่าซูมใหม่ โดยจำกัดให้อยู่ระหว่าง minZoom ถึง 4 เท่า
-        currentZoom = Math.min(Math.max(currentZoom + delta, minZoom), 4);
-        applyZoom();
-    }
-    
-    // ปรับปรุงฟังก์ชัน applyZoom เดิมให้แสดงเปอร์เซ็นต์ด้วย
-    function applyZoom() {
-        const wrapper = document.getElementById('canvasWrapper');
-        if (!wrapper) return;
-        
-        wrapper.style.width = (canvas.width * currentZoom) + 'px';
-        wrapper.style.height = (canvas.height * currentZoom) + 'px';
-        canvas.style.transform = `scale(${currentZoom})`;
-        
-        // อัปเดตตัวเลขเปอร์เซ็นต์บนหน้าจอ
-        document.getElementById('zoomLevel').innerText = Math.round(currentZoom * 100) + '%';
-    }
-
-    function saveHistory() {
-        if (history.length > 15) history.shift();
-        const data = canvas.toDataURL();
-        history.push(data);
-        localStorage.setItem('nuchDesign_backup', data);
-    }
-
-
-    function undo() { 
-        if (history.length > 1) { 
-            history.pop(); 
-        const img = new Image(); 
-        img.onload = () => { 
-            ctx.clearRect( 0 , 0 , canvas.width, canvas.height); 
-            ctx.drawImage(img, 0 , 0); 
-            offCtx.clearRect( 0 , 0 , offCanvas.width, offCanvas.height); 
-            offCtx.drawImage(img, 0, 0); 
-            }; 
-            img.src = history[history.length-1]; 
-        } 
-    }
-    // --- แก้ไข: ใช้ขนาดจริง ไม่มีการย่อ Canvas ---
-function addLayer(img, name) {
-    if (layers.length === 0) {
-        canvas.width = img.width;
-        canvas.height = img.height;
-        colorCanvas.width = img.width;
-        colorCanvas.height = img.height;
-        colorCtx.fillStyle = "white";
-        colorCtx.fillRect(0, 0, colorCanvas.width, colorCanvas.height);
-        
-        // เพิ่มบรรทัดนี้เพื่อให้เห็นภาพรวมหลังสร้างพื้นหลังเสร็จ
-        setTimeout(fitCanvasToScreen, 100);
-    }
-    // เพิ่ม visible: true เข้าไปด้วย
-    layers.push({ name: name, img: img, visible: true });
-    redrawAllLayers();
-}
-
-    // ฟังก์ชันสำหรับสร้าง Layer พื้นหลังสีขาวขนาดมาตรฐาน
-    function createDefaultBackground() {
-        const bgCanvas = document.createElement('canvas');
-        bgCanvas.width = 2481;
-        bgCanvas.height = 3508;
-        const bgCtx = bgCanvas.getContext('2d');
-    
-        // เติมสีขาวลงในพื้นที่ทั้งหมด
-        bgCtx.fillStyle = "white";
-        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-        // แปลงเป็นรูปภาพเพื่อส่งเข้าสู่ระบบ Layer
-        const img = new Image();
-        img.onload = () => {
-        addLayer(img, "พื้นหลังสีขาว");
-        };
-        img.src = bgCanvas.toDataURL();
-}
-
-    function redrawAllLayers() {
-        // 1. ล้างหน้าจอหลัก
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-        // 2. วาดสีที่เติมไว้จากแผ่นเก็บสีลงไปเป็นพื้นหลัง
-        ctx.drawImage(colorCanvas, 0, 0);
-    
-        // 3. วาดรูป Template (ลายเส้น) ทับลงไป
-        layers.forEach(layer => {
-            ctx.drawImage(layer.img, 0, 0, canvas.width, canvas.height);
-        });
-
-        updateLayerListUI();
-        saveHistory();
-    }
-
-    function updateLayerListUI() {
-        const list = document.getElementById('layerList');
-        list.innerHTML = '';
-        [...layers].reverse().forEach((layer, index) => {
-            const realIndex = layers.length - 1 - index;
-            const item = document.createElement('div');
-            item.className = 'layer-item';
-            item.innerHTML = `
-                <span>${layer.visible ? '👁️' : '🚫'} ${layer.name}</span>
-                <div class="layer-controls">
-                    <button onclick="moveLayer(${realIndex}, 1)">Up</button>
-                    <button onclick="moveLayer(${realIndex}, -1)">Down</button>
-                    <button style="color:red" onclick="removeLayer(${realIndex})">Del</button>
-                </div>
-
-            `;
-            list.appendChild(item);
-        });
-    }
-
-        function moveLayer(index, direction) {
-        const newIndex = index + direction;
-        if (newIndex >= 0 && newIndex < layers.length) {
-            const temp = layers[index];
-            layers[index] = layers[newIndex];
-            layers[newIndex] = temp;
-            
-            // เมื่อขยับเลเยอร์ ต้อง Clear สีออกแล้ววาดใหม่ (หรือเก็บเฉพาะสีไว้)
-            // เพื่อความง่ายในระบบนี้ จะวาดใหม่ทั้งหมด
-            offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
-            redrawAllLayers();
-        }
-    }
-
-    function removeLayer(index) {
-        layers.splice(index, 1);
-        if (layers.length === 0) { 
-            canvas.width = 0; canvas.height = 0; 
-            offCanvas.width = 0; offCanvas.height = 0;
-        }
-        offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
-        redrawAllLayers();
-    }
-    
-    function addPreset(name, url) {
-        const img = new Image();
-        img.crossOrigin = "Anonymous";
-        img.onload = () => addLayer(img, name);
-        img.onerror = () => alert("Image load failed. Check GitHub path.");
-        img.src = url + "?t=" + new Date().getTime();
-    }
-
-    function saveImage() {
-    const fileNameInput = document.getElementById('fileName');
-    const filename = (fileNameInput && fileNameInput.value) ? fileNameInput.value : 'Design';
-
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = canvas.width;
-    tempCanvas.height = canvas.height;
-    const tCtx = tempCanvas.getContext('2d');
-
-    tCtx.drawImage(canvas, 0, 0);
-
-    // โหลดลายน้ำ (ถ้าต้องการ)
-    const wm = new Image();
-    wm.crossOrigin = "Anonymous";
-    wm.src = watermarkUrl + "?t=" + Date.now();
-
-    wm.onload = () => {
-        // วาดลายน้ำ (ถาพร้อม)
-        try {
-            const wmWidth = wm.width;
-            const wmHeight = wm.height;
-            const posX = tempCanvas.width - wmWidth;
-            const posY = tempCanvas.height - wmHeight;
-            tCtx.globalAlpha = 1;
-            tCtx.drawImage(wm, posX, posY, wmWidth, wmHeight);
-            tCtx.globalAlpha = 1;
-        } catch (e) {
-            // ถ้าวาดลายน้ำมีปัญหา ให้บันทึกต่อไปโดยไม่ใช้ลายน้ำ
-            console.warn('Watermark draw failed:', e);
-        }
-
-        try {
-            const dataURL = tempCanvas.toDataURL("image/png");
-            const link = document.createElement('a');
-            link.download = filename + '.png';
-            link.href = dataURL;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        } catch (err) {
-            alert('ไม่สามารถบันทึกภาพได้: ' + err.message + '\nสาเหตุที่เป็นไปได้: มีรูปจากแหล่งอื่นทำให้ canvas ถูกจำกัด (CORS).');
-            console.error(err);
-        }
-    };
-
-    wm.onerror = () => {
-        // ถ้าโหลดลายน้ำล้มเหลว ให้บันทึกภาพปกติ (ไม่มีลายน้ำ)
-        try {
-            const dataURL = tempCanvas.toDataURL("image/png");
-            const link = document.createElement('a');
-            link.download = filename + '.png';
-            link.href = dataURL;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        } catch (err) {
-            alert('ไม่สามารถบันทึกภาพได้: ' + err.message + '\nสาเหตุที่เป็นไปได้: มีรูปจากแหล่งอื่นทำให้ canvas ถูกจำกัด (CORS).');
-            console.error(err);
-        }
-    };
-}
-
-    // ฟังก์ชันเซฟภาพแบบไม่มีลายน้ำ (ฉบับปรับปรุงให้เสถียรขึ้น)
-    function saveImageNoWatermark() {
-        // ตรวจสอบว่ามีชิ้นงานอยู่จริงไหม
-        if (!canvas || canvas.width === 0) {
-            alert("กรุณาเลือก Template หรืออัปโหลดรูปภาพก่อนเซฟครับ");
-            return;
-        }
-
-        try {
-            const tempCanvas = document.createElement('canvas');
-            // ใช้ขนาดจริงของชิ้นงาน (High-Res 2481x3508)
-            tempCanvas.width = canvas.width;
-            tempCanvas.height = canvas.height;
-            const tCtx = tempCanvas.getContext('2d');
-            
-            // วาดชิ้นงานปัจจุบันลงไป
-            tCtx.drawImage(canvas, 0, 0);
-            
-            // สร้างลิงก์สำหรับดาวน์โหลด
-            const link = document.createElement('a');
-            const fileNameInput = document.getElementById('fileName');
-            const name = (fileNameInput ? fileNameInput.value : "Design") + '_NoWM.png';
-            
-            link.download = name;
-            // แปลงข้อมูลเป็นรูปภาพ
-            link.href = tempCanvas.toDataURL("image/png");
-            
-            // สั่งให้ดาวน์โหลด
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            console.log("บันทึกไฟล์แบบไม่มีลายน้ำสำเร็จ: " + name);
-        } catch (err) {
-            console.error("เกิดข้อผิดพลาดในการเซฟ:", err);
-            alert("ไม่สามารถเซฟภาพได้: " + err.message);
-        }
-    }
-
-        function centerContent() { 
-            const area = document.getElementById('scrollArea'); 
-            area.scrollLeft = (area.scrollWidth - area.clientWidth)/2; 
-            area.scrollTop = (area.scrollHeight - area.clientHeight)/2; 
-            }
-    canvas.addEventListener('mousedown', e => handleAction(e));
-    canvas.addEventListener('touchstart', e => { if(!isMoveMode) { handleAction(e.touches[0]); e.preventDefault(); } });
-
-    // --- แก้ไข: คำนวณพิกเซลโดยหารด้วยค่า Zoom ---
-    // 1. ฟังก์ชันจัดการการคลิก/สัมผัส (ปรับปรุงการส่งค่า)
-    let isEyedropperMode = false;
-
-    // ฟังก์ชัน เปิด/ปิด โหมดดูดสี
-    function toggleEyedropper() {
-        isEyedropperMode = !isEyedropperMode;
-        const btn = document.getElementById('eyeDropperBtn');
-        const fabBtn = document.getElementById('fabEyeBtn');
-        if(isEyedropperMode) {
-            btn.innerText = "โหมดดูดสี: เปิด";
-            btn.classList.replace('btn-gray', 'btn-purple');
-            fabBtn.style.background = "#9b59b6";
-        } else {
-            btn.innerText = "โหมดดูดสี: ปิด";
-            btn.classList.replace('btn-purple', 'btn-gray');
-            fabBtn.style.background = "#7f8c8d";
-        }
-    }
-
-    // แก้ไขการคลิกรูปอ้างอิงเพื่อดูดสี
     document.getElementById('refImagePreview').addEventListener('click', function(e) {
-        if(!isEyedropperMode) return;
-        
+        if (!isEyedropperMode) return;
         const img = e.target;
         const canvasTemp = document.createElement('canvas');
         const ctxTemp = canvasTemp.getContext('2d');
@@ -689,144 +1302,425 @@ function addLayer(img, name) {
 
         const pixel = ctxTemp.getImageData(x, y, 1, 1).data;
         const hex = "#" + ((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1);
-        
-        document.getElementById('colorPicker').value = hex;
-        initPalette(); // อัปเดตตารางสี
-        toggleEyedropper(); // ปิดโหมดดูดสีอัตโนมัติเมื่อได้สีแล้ว
+        syncColorUI(hex, 'ดูดสีจากรูปอ้างอิง');
+        toggleEyedropper();
     });
 
-    // แก้ไขฟังก์ชันลงสีให้เขียนลง colorCanvas โดยตรง
+    // ================= TABS & LAYERS =================
+    function showTab(e, id) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.preset-group').forEach(g => g.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        document.getElementById(id).classList.add('active');
+    }
+
+    document.getElementById('imageLoader').addEventListener('change', (e) => {
+        if (!e.target.files[0]) return;
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => addLayer(img, file.name.replace(/\.[^/.]+$/, ""));
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function addPreset(name, url) {
+        const img = new Image();
+        img.crossOrigin = "Anonymous";
+        img.onload = () => addLayer(img, name);
+        img.onerror = () => alert("ไม่พบไฟล์รูปภาพ: " + url + "\nกรุณาตรวจสอบโฟลเดอร์แบบชุดครุย");
+        img.src = url + "?t=" + new Date().getTime();
+    }
+
+    function addLayer(img, name) {
+        if (layers.length === 0) {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            colorCanvas.width = img.width;
+            colorCanvas.height = img.height;
+            colorCtx.fillStyle = "#FFFFFF";
+            colorCtx.fillRect(0, 0, colorCanvas.width, colorCanvas.height);
+            setTimeout(fitCanvasToScreen, 80);
+        }
+        layers.push({ name: name, img: img, visible: true });
+        redrawAllLayers(true);
+    }
+
+    function redrawAllLayers(shouldSaveHistory = false) {
+        if (canvas.width === 0) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. วาดชั้นสีที่ระบายไว้
+        ctx.drawImage(colorCanvas, 0, 0);
+
+        // 2. วาดเฉพาะเลเยอร์ที่เปิดตา (visible === true)
+        layers.forEach(layer => {
+            if (layer.visible) {
+                ctx.drawImage(layer.img, 0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        updateLayerListUI();
+        if (shouldSaveHistory) saveHistory();
+    }
+
+    function updateLayerListUI() {
+        const list = document.getElementById('layerList');
+        const badge = document.getElementById('layerCountBadge');
+        badge.innerText = layers.length;
+        list.innerHTML = '';
+
+        [...layers].reverse().forEach((layer, index) => {
+            const realIndex = layers.length - 1 - index;
+            const item = document.createElement('div');
+            item.className = 'layer-item' + (layer.visible ? '' : ' hidden-layer');
+            item.innerHTML = `
+                <div class="layer-name-wrap">
+                    <button class="layer-vis-btn" onclick="toggleLayerVisibility(${realIndex})" title="ซ่อน/แสดงเลเยอร์">
+                        ${layer.visible ? '👁️' : '🙈'}
+                    </button>
+                    <span>${layer.name}</span>
+                </div>
+                <div class="layer-controls">
+                    <button onclick="moveLayer(${realIndex}, 1)" title="เลื่อนขึ้น">▲</button>
+                    <button onclick="moveLayer(${realIndex}, -1)" title="เลื่อนลง">▼</button>
+                    <button class="del-btn" onclick="removeLayer(${realIndex})" title="ลบเลเยอร์">🗑️</button>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function toggleLayerVisibility(index) {
+        if (layers[index]) {
+            layers[index].visible = !layers[index].visible;
+            redrawAllLayers(false);
+        }
+    }
+
+    function moveLayer(index, direction) {
+        const newIndex = index + direction;
+        if (newIndex >= 0 && newIndex < layers.length) {
+            const temp = layers[index];
+            layers[index] = layers[newIndex];
+            layers[newIndex] = temp;
+            redrawAllLayers(false);
+        }
+    }
+
+    function removeLayer(index) {
+        layers.splice(index, 1);
+        if (layers.length === 0) {
+            createDefaultBackground();
+            return;
+        }
+        redrawAllLayers(false);
+    }
+
+    // ================= ZOOM & PAN =================
+    function fitCanvasToScreen() {
+        if (canvas.width === 0) return;
+        const scrollArea = document.getElementById('scrollArea');
+        const maxWidth = scrollArea.clientWidth - 60;
+        const maxHeight = scrollArea.clientHeight - 110;
+
+        const scaleX = maxWidth / canvas.width;
+        const scaleY = maxHeight / canvas.height;
+
+        minZoom = Math.min(scaleX, scaleY);
+        if (minZoom > 1) minZoom = 1;
+        if (minZoom < 0.05) minZoom = 0.05;
+
+        currentZoom = minZoom;
+        applyZoom();
+    }
+
+    function changeZoom(delta) {
+        currentZoom = Math.min(Math.max(currentZoom + delta, minZoom), 4);
+        applyZoom();
+    }
+
+    function applyZoom() {
+        const wrapper = document.getElementById('canvasWrapper');
+        if (!wrapper) return;
+        wrapper.style.width = (canvas.width * currentZoom) + 'px';
+        wrapper.style.height = (canvas.height * currentZoom) + 'px';
+        canvas.style.transform = `scale(${currentZoom})`;
+        document.getElementById('zoomLevel').innerText = Math.round(currentZoom * 100) + '%';
+    }
+
+    function centerContent() {
+        const area = document.getElementById('scrollArea');
+        area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2;
+        area.scrollTop = (area.scrollHeight - area.clientHeight) / 2;
+    }
+
+    // Mouse Drag Pan when in Move Mode
+    (function enableMousePan() {
+        const area = document.getElementById('scrollArea');
+        let isPanning = false, startX = 0, startY = 0, scrollLeft = 0, scrollTop = 0;
+
+        area.addEventListener('mousedown', (e) => {
+            if (!isMoveMode) return;
+            isPanning = true;
+            startX = e.pageX - area.offsetLeft;
+            startY = e.pageY - area.offsetTop;
+            scrollLeft = area.scrollLeft;
+            scrollTop = area.scrollTop;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isPanning) return;
+            e.preventDefault();
+            const x = e.pageX - area.offsetLeft;
+            const y = e.pageY - area.offsetTop;
+            area.scrollLeft = scrollLeft - (x - startX);
+            area.scrollTop = scrollTop - (y - startY);
+        });
+        window.addEventListener('mouseup', () => isPanning = false);
+    })();
+
+    // ================= HISTORY & UNDO =================
+    function saveHistory() {
+        if (history.length > 15) history.shift();
+        const colorData = colorCanvas.toDataURL();
+        history.push(colorData);
+        try {
+            localStorage.setItem('nuchDesign_colorBackup', colorData);
+        } catch (e) {
+            // ข้ามหากพื้นที่จัดเก็บชั่วคราวเต็ม
+        }
+    }
+
+    function undo() {
+        if (history.length > 1) {
+            history.pop();
+            const img = new Image();
+            img.onload = () => {
+                colorCtx.clearRect(0, 0, colorCanvas.width, colorCanvas.height);
+                colorCtx.drawImage(img, 0, 0);
+                redrawAllLayers(false);
+            };
+            img.src = history[history.length - 1];
+        }
+    }
+
+    function resetAll() {
+        if (confirm("ต้องการรีเซ็ตงานทั้งหมดใช่หรือไม่?")) {
+            localStorage.removeItem('nuchDesign_colorBackup');
+            localStorage.removeItem('nuchDesign_backup');
+            location.reload();
+        }
+    }
+
+    // ================= HIGH-SPEED SCANLINE FLOOD FILL =================
+    canvas.addEventListener('mousedown', e => {
+        if (e.button === 0) handleAction(e);
+    });
+    canvas.addEventListener('touchstart', e => {
+        if (!isMoveMode && e.touches.length === 1) {
+            handleAction(e.touches[0]);
+            e.preventDefault();
+        }
+    }, { passive: false });
+
     function handleAction(e) {
         if (canvas.width === 0 || isMoveMode) return;
+        closeAllPopovers();
+
         const rect = canvas.getBoundingClientRect();
-        // สูตรใหม่: ตำแหน่งที่จิ้มบนจอ / ค่าซูมปัจจุบัน = ตำแหน่งจริงบนภาพ High-Res
         const x = Math.floor((e.clientX - rect.left) / currentZoom);
         const y = Math.floor((e.clientY - rect.top) / currentZoom);
 
         if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) return;
 
-        // ถ้าเปิดโหมดดูดสีบนชิ้นงานหลัก
-        if(isEyedropperMode) {
+        // โหมดดูดสี
+        if (isEyedropperMode) {
             const pixel = ctx.getImageData(x, y, 1, 1).data;
             const hex = "#" + ((1 << 24) + (pixel[0] << 16) + (pixel[1] << 8) + pixel[2]).toString(16).slice(1);
-            document.getElementById('colorPicker').value = hex;
+            syncColorUI(hex, 'ดูดสีจากชิ้นงาน');
             toggleEyedropper();
             return;
         }
 
-        const targetColorData = ctx.getImageData(x, y, 1, 1).data;
-        const targetColor = [targetColorData[0], targetColorData[1], targetColorData[2], targetColorData[3]];
+        const targetPixel = ctx.getImageData(x, y, 1, 1).data;
+        // ป้องกันการเทสีทับเส้นขอบสีดำ
+        if (targetPixel[0] < 80 && targetPixel[1] < 80 && targetPixel[2] < 80) return;
+
         const fillRGB = hexToRgb(document.getElementById('colorPicker').value);
+        const tolerance = parseInt(document.getElementById('toleranceRange').value, 10) || 40;
 
-        // ไม่เติมทับเส้นสีดำ
-        if (targetColor[0] < 80 && targetColor[1] < 80 && targetColor[2] < 80) return;
-
-        saveHistory();
-        floodFill(x, y, fillRGB, targetColor);
+        fastScanlineFloodFill(x, y, fillRGB, tolerance);
+        redrawAllLayers(true);
     }
 
-    function floodFill(startX, startY, fillColor) {
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = imageData.data;
-        const targetColor = getPixel(startX, startY, data);
-        if (colorsMatch(targetColor, [fillColor.r, fillColor.g, fillColor.b, 255])) return;
+    function fastScanlineFloodFill(startX, startY, fillColor, tolerance) {
+        const w = canvas.width;
+        const h = canvas.height;
 
+        // อ่านขอบเขตจากภาพรวมที่มองเห็น (ctx) เพื่อไม่ให้สีล้นข้ามเส้น Template
+        const viewImg = ctx.getImageData(0, 0, w, h);
+        const viewData = viewImg.data;
+
+        // เขียนสีลงในชั้น colorCanvas โดยตรง
+        const colorImg = colorCtx.getImageData(0, 0, w, h);
+        const colorData = colorImg.data;
+
+        const startIdx = (startY * w + startX) * 4;
+        const targetR = viewData[startIdx];
+        const targetG = viewData[startIdx + 1];
+        const targetB = viewData[startIdx + 2];
+
+        // ถ้าสีเดิมเหมือนสีที่กำลังจะเทอยู่แล้ว ให้ข้าม
+        if (
+            Math.abs(targetR - fillColor.r) < 5 &&
+            Math.abs(targetG - fillColor.g) < 5 &&
+            Math.abs(targetB - fillColor.b) < 5
+        ) return;
+
+        const visited = new Uint8Array(w * h);
         const stack = [[startX, startY]];
+
+        const matchesTarget = (pos) => {
+            const i = pos * 4;
+            return (
+                Math.abs(viewData[i] - targetR) <= tolerance &&
+                Math.abs(viewData[i + 1] - targetG) <= tolerance &&
+                Math.abs(viewData[i + 2] - targetB) <= tolerance
+            );
+        };
+
+        const paintPixel = (pos) => {
+            const i = pos * 4;
+            colorData[i] = fillColor.r;
+            colorData[i + 1] = fillColor.g;
+            colorData[i + 2] = fillColor.b;
+            colorData[i + 3] = 255;
+            visited[pos] = 1;
+        };
+
         while (stack.length > 0) {
-            const [x, y] = stack.pop();
-            const currentColor = getPixel(x, y, data);
-            if (colorsMatch(currentColor, targetColor)) {
-                setPixel(x, y, fillColor, data);
-                if (x > 0) stack.push([x - 1, y]);
-                if (x < canvas.width - 1) stack.push([x + 1, y]);
-                if (y > 0) stack.push([x, y - 1]);
-                if (y < canvas.height - 1) stack.push([x, y + 1]);
+            const [cx, cy] = stack.pop();
+            let x = cx;
+            let rowOffset = cy * w;
+
+            if (visited[rowOffset + x] || !matchesTarget(rowOffset + x)) continue;
+
+            while (x > 0 && !visited[rowOffset + x - 1] && matchesTarget(rowOffset + x - 1)) {
+                x--;
+            }
+
+            let spanAbove = false;
+            let spanBelow = false;
+
+            while (x < w && !visited[rowOffset + x] && matchesTarget(rowOffset + x)) {
+                paintPixel(rowOffset + x);
+
+                if (cy > 0) {
+                    const abovePos = (cy - 1) * w + x;
+                    const matchAbove = !visited[abovePos] && matchesTarget(abovePos);
+                    if (!spanAbove && matchAbove) {
+                        stack.push([x, cy - 1]);
+                        spanAbove = true;
+                    } else if (spanAbove && !matchAbove) {
+                        spanAbove = false;
+                    }
+                }
+
+                if (cy < h - 1) {
+                    const belowPos = (cy + 1) * w + x;
+                    const matchBelow = !visited[belowPos] && matchesTarget(belowPos);
+                    if (!spanBelow && matchBelow) {
+                        stack.push([x, cy + 1]);
+                        spanBelow = true;
+                    } else if (spanBelow && !matchBelow) {
+                        spanBelow = false;
+                    }
+                }
+                x++;
             }
         }
-        ctx.putImageData(imageData, 0, 0);
-        // อัปเดต Hidden Canvas ด้วยพิกเซลสีใหม่
-        offCtx.putImageData(imageData, 0, 0);
-    }
-    // แก้ฟังก์ชันเสริมให้รับข้อมูล data ตรงๆ
-    function getPixel(x, y, data) { 
-        const i = (y * canvas.width + x) * 4; 
-        return [data[i], data[i+1], data[i+2], data[i+3]]; 
-}
 
-    function hexToRgb(h) { 
-        const r = parseInt(h.slice(1,3),16), g=parseInt(h.slice(3,5),16), b=parseInt(h.slice(5,7),16); 
-        return {r,g,b}; }
-
-    function resetAll() { if(confirm("ต้องการรีเซ็ตงานทั้งหมดใช่หรือไม่?")) { localStorage.removeItem('nuchDesign_backup'); location.reload(); } }
-
-    // ฟังก์ชันตรวจสอบว่าสีใกล้เคียงกันหรือไม่ (Missing Function)
-    function colorsMatch(c1, c2) {
-        return Math.abs(c1[0] - c2[0]) < 40 && 
-               Math.abs(c1[1] - c2[1]) < 40 && 
-               Math.abs(c1[2] - c2[2]) < 40;
-}
-
-    // ฟังก์ชันระบายสีลงพิกเซล (Missing Function)
-    function setPixel(x, y, color, data) {
-        const i = (y * canvas.width + x) * 4;
-        data[i] = color.r;
-        data[i+1] = color.g;
-        data[i+2] = color.b;
-        data[i+3] = 255; // ความทึบ 100%
-}
-
-    // ฟังก์ชัน เปิด-ปิด เมนูปุ่มลอย
-    function toggleFAB() {
-        const fab = document.getElementById('fabContainer');
-        fab.classList.toggle('active');
+        colorCtx.putImageData(colorImg, 0, 0);
     }
 
-    // ปรับปรุงฟังก์ชัน toggleMoveMode เดิมของคุณเพื่อให้ปุ่มลอยอัปเดตชื่อด้วย
-    // ให้หาฟังก์ชัน toggleMoveMode เดิมแล้วเพิ่ม 2 บรรทัดสุดท้ายนี้เข้าไปครับ
-    const originalToggleMoveMode = toggleMoveMode;
-    toggleMoveMode = function() {
-        originalToggleMoveMode(); // เรียกใช้การทำงานเดิม
-        const fabBtn = document.getElementById('fabMoveBtn');
-        // อัปเดตข้อความบนปุ่มลอย
-        if(isMoveMode) {
-            fabBtn.innerText = "👆🔄";
-            fabBtn.style.background = "#e67e22";
-            fabBtn.style.color = "white";
-        } else {
-            fabBtn.innerText = "🖌️🔄";
-            fabBtn.style.background = "#f1c40f";
-            fabBtn.style.color = "#333";
+    function hexToRgb(h) {
+        return {
+            r: parseInt(h.slice(1, 3), 16),
+            g: parseInt(h.slice(3, 5), 16),
+            b: parseInt(h.slice(5, 7), 16)
+        };
+    }
+
+    // ================= EXPORT / SAVE =================
+    function saveImage() {
+        if (!canvas || canvas.width === 0) return;
+        const fileNameInput = document.getElementById('fileName');
+        const filename = (fileNameInput && fileNameInput.value.trim()) ? fileNameInput.value.trim() : 'Design';
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.drawImage(canvas, 0, 0);
+
+        const wm = new Image();
+        wm.crossOrigin = "Anonymous";
+        wm.src = watermarkUrl + "?t=" + Date.now();
+
+        const triggerDownload = () => {
+            try {
+                const link = document.createElement('a');
+                link.download = filename + '.png';
+                link.href = tempCanvas.toDataURL("image/png");
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            } catch (err) {
+                alert('ไม่สามารถบันทึกภาพได้: ' + err.message);
+            }
+        };
+
+        wm.onload = () => {
+            try {
+                const posX = tempCanvas.width - wm.width;
+                const posY = tempCanvas.height - wm.height;
+                tCtx.drawImage(wm, posX, posY, wm.width, wm.height);
+            } catch (e) {
+                console.warn('Watermark draw failed:', e);
+            }
+            triggerDownload();
+        };
+
+        wm.onerror = () => {
+            triggerDownload();
+        };
+    }
+
+    function saveImageNoWatermark() {
+        if (!canvas || canvas.width === 0) return;
+        try {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(canvas, 0, 0);
+
+            const fileNameInput = document.getElementById('fileName');
+            const baseName = (fileNameInput && fileNameInput.value.trim()) ? fileNameInput.value.trim() : 'Design';
+
+            const link = document.createElement('a');
+            link.download = baseName + '_NoWM.png';
+            link.href = tempCanvas.toDataURL("image/png");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (err) {
+            alert("ไม่สามารถเซฟภาพได้: " + err.message);
         }
-    };
-
+    }
 </script>
-
-<div class="fab-container" id="fabContainer">
-        <button class="fab-main" onclick="toggleFAB()">+</button>
-        
-        <div class="fab-menu">
-        
-            <button id="fabMoveBtn" class="fab-item fab-item-paint" onclick="toggleMoveMode(); toggleFAB();">🖌️🔄</button>
-            
-            <button class="fab-item fab-item-palette" onclick="toggleSidebar('colors'); toggleFAB();">🎨</button>
-
-            <button class="fab-item fab-item-template" onclick="toggleSidebar('presets'); toggleFAB();">🖼️</button>
-            
-            <button class="fab-item fab-item-layer" onclick="toggleSidebar('layers'); toggleFAB();">📑</button>
-            
-            <button id="fabEyeBtn" class="fab-item" style="background: #7f8c8d;" onclick="toggleEyedropper(); toggleFAB();">🧪</button>
-
-            <button class="fab-item fab-item-undo" onclick="undo(); toggleFAB();">🔙</button>
-
-            <button class="fab-item fab-item-save" onclick="saveImage(); toggleFAB();">✅</button>
-
-            <button class="fab-item" style="background: #95a5a6;" onclick="saveImageNoWatermark(); toggleFAB();">💾</button>
-
-            <button class="fab-item fab-item-reset" onclick="resetAll(); toggleFAB();">❌</button>
-            
-
-        </div>
-    </div>
 
 </body>
 </html>
